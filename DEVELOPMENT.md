@@ -7,7 +7,9 @@ The canonical skill is under `taxtidy-israel/skills/taxtidy-israel/`. The siblin
 Use Python 3.12.14 with the development lockfile and the separately managed Tesseract 5.5.4 and models described in [setup](taxtidy-israel/SETUP.md). The existing PDF tests use `/opt/homebrew/bin/tesseract` and `.runtime/tessdata`; point the latter at the verified model directory for the suite. See [third-party notices](THIRD_PARTY_NOTICES.md) for dependency licensing.
 
 ```sh
-python3 -m pip install -r requirements-dev.lock
+uv venv --python 3.12.14 .venv
+uv pip install --python .venv/bin/python -r requirements-dev.lock
+. .venv/bin/activate
 python3 -m compileall -q taxtidy-israel/skills/taxtidy-israel/scripts tests tools
 python3 -m ruff check taxtidy-israel/skills/taxtidy-israel/scripts tests tools
 python3 -m ruff format --check taxtidy-israel/skills/taxtidy-israel/scripts tests tools
@@ -16,6 +18,23 @@ python3 -m tests.test_acceptance --report dist/synthetic-acceptance.json
 ```
 
 The suite uses fictional fixtures. Its reports and any intermediate PDFs remain outside the distributable. A skipped or unavailable prerequisite does not establish coverage.
+
+## Build the local CLI bundle
+
+The CLI release target is **CPython 3.15.2**. Users receive the interpreter in the tarball. Maintainers use uv to assemble the bundle on each target platform. CI pins uv 0.13.8. Run this from the repository root on Apple Silicon macOS or x86-64 Linux with access to the pinned interpreter and wheels.
+
+```sh
+uv run --no-project --python 3.15.2 tools/build_cli.py
+```
+
+| Stage | What to check |
+| --- | --- |
+| Resolve runtime | The builder installs a fresh uv-managed interpreter and installs binary wheels using the hashes in `tools/cli/requirements.lock`. Python 3.15 uses PyMuPDF Lite. |
+| Relocate and run | The builder extracts the tarball in a new directory and invokes the launcher with a PATH containing no Python. It checks the interpreter version, native crypto, case creation, summary and a synthetic text PDF. OCR requires separate Tesseract and language data. |
+| Collect output | `dist/taxtidy-<version>-<platform>.tar.gz` and its `.sha256` sidecar use the version from `taxtidy-israel/plugin.json`. The targets are `macos-arm64` and `linux-x86_64`. |
+| Publish | The CI workflow uploads artifacts after the wheel advisory check and both platform jobs run on their own runners. A maintainer reviews the results, licenses, corresponding source and native components, then attaches each verified pair to the reviewed release. Workflow artifacts alone do not create a GitHub release. |
+
+When changing dependencies, verify the SHA-256 values of both target wheels against the versioned PyPI file listings and update the lock alongside the requirements. The four agent and skill ZIPs use the separate commands below. [Builder](tools/build_cli.py) · [Pinned wheels](tools/cli/requirements.lock) · [Build workflow](.github/workflows/bundled-cli.yml)
 
 ## Build and check the four ZIPs
 
@@ -43,4 +62,4 @@ For Perplexity, confirm the active account's compressed-upload limit and the doc
 2. Check published GitHub and OpenAI versions before choosing the release version. Align the Agent Plugin manifest, the packaging version and the OpenAI listing metadata with the reviewed release plan.
 3. Rerun checks and build from the reviewed tag. Record the source commit, tag, package version, ZIP name and SHA-256. Record each host version or account surface, route, fixture, date and capability outcome in [Verification](VERIFICATION.md).
 4. Repeat clean-session discovery and synthetic guidance checks for each claimed host route. For local execution verify the supported estimate, suppressed figures for unsupported or conflicting inputs, PDF source preservation and manual review, OCR, and resume with a stale estimate. For rollback use private synthetic schema-v1 copies and the previous verified artifact's checksum.
-5. Publish reviewed ZIPs and sidecars through [GitHub Releases](https://github.com/TimurMisharin/taxtidy-israel/releases). Confirm remote assets and their hashes. Record public directory submission, approval and host activation independently.
+5. Publish reviewed ZIPs and, for CLI releases, both platform tarballs with their matching checksum sidecars through [GitHub Releases](https://github.com/TimurMisharin/taxtidy-israel/releases). Confirm remote assets and their hashes. Record public directory submission, approval and host activation independently.

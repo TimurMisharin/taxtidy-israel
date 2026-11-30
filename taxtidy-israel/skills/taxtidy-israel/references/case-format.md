@@ -2,7 +2,7 @@
 
 This is the authoritative implemented local format. No external service accepts this schema by implication. Runtime: Python 3.12+, single-user POSIX filesystem with `fcntl` locking, no shared hosted case directory. Use a private explicit absolute root **outside** this package, its source checkout and the active workspace. Each case has directory mode 0700, files 0600 and its own opaque case ID. Do not use symlink components; on platforms with a `/var` alias choose the resolved private path. The parent must already exist. The initializer refuses any existing target.
 
-From the skill directory, using the prepared Python interpreter:
+The examples below show the source entry point. If your edition’s setup supplies the `taxtidy` launcher, it takes the same arguments as `python3 scripts/taxtidy.py`. With a source package, run these commands from its skill directory using the prepared interpreter.
 
 ```sh
 python3 scripts/taxtidy.py --help
@@ -10,7 +10,7 @@ python3 scripts/taxtidy.py init --case-root /absolute/private/new-case --taxpaye
 python3 scripts/taxtidy.py import-evidence --case-root /absolute/private/new-case --input /absolute/private/reviewed-evidence.json
 ```
 
-Paths above are placeholders for a user-owned location. `--synthetic` marks fictional development cases; omit it for a genuinely authorized private case. It does not permit another person's documents. `init`, `import-evidence`, `calculate`, `record-event`, `summary` and `resume` are the actions. Results are JSON on stdout; errors are JSON on stderr with a stable `reason`, exit 1 (invalid arguments: exit 2). No error includes document contents or credentials. Save intended financial output only in private storage, with `umask 077`; stdout is a requested result, not a diagnostic log. Never pass passwords, login credentials or one-time codes as arguments or input fields.
+Paths above are placeholders for a user-owned location. `--synthetic` marks fictional development cases; omit it for a genuinely authorized private case. It does not permit another person's documents. `init`, `import-evidence`, `calculate`, `record-event`, `summary` and `resume` operate on case data. The document commands are `pdf` and `review-document`. Results are JSON on stdout; errors are JSON on stderr with a stable `reason`, exit 1 (invalid arguments: exit 2). No error includes document contents or credentials. Save intended financial output only in private storage, with `umask 077`; stdout is a requested result, not a diagnostic log. Never pass passwords, login credentials or one-time codes as arguments or input fields.
 
 ## Checkpoint and template
 

@@ -12,8 +12,12 @@ The taxpayer retrieves records, handles authenticated accounts, sends messages a
 
 ## Optional private execution
 
-Where private local execution is available, use Python 3.12.14 on single-user POSIX storage and the [pinned requirements](../taxtidy-israel/skills/taxtidy-israel/requirements.txt). OCR requires Tesseract 5.5.4 and the official `heb`, `eng` and `osd` models. See the [case format](../taxtidy-israel/skills/taxtidy-israel/references/case-format.md) and [PDF review procedure](../taxtidy-israel/skills/taxtidy-israel/references/pdf-workflow.md).
+The hosted plugin works through chat. Begin with a fictional example.
 
-Use aliases and a private directory outside the installed skill, any enclosing checkout and the active workspace. From the bundled `skills/taxtidy-israel` directory, run `python3 scripts/taxtidy.py --help`. If you have no compatible executor with private storage, follow the checklists and reconcile the evidence manually.
+> Two fictional employers supplied annual certificates for 2025. Which totals should I compare, and what receipt proves filing? Keep the Hebrew form names in your answer.
+
+If your host provides a compatible private, single-user POSIX executor, the public package includes Python source tools for that profile. Prepare an isolated Python 3.15.2 or 3.12.14 environment with the [pinned requirements](../taxtidy-israel/skills/taxtidy-israel/requirements.txt). From the bundled `skills/taxtidy-israel` directory, run `python3 scripts/taxtidy.py --help`. Keep aliases, inputs and output outside the installed skill, its checkout and the active workspace. For scans, provide Tesseract 5.5.4 and the official `heb`, `eng` and `osd` models. [Case format](../taxtidy-israel/skills/taxtidy-israel/references/case-format.md) · [PDF review](../taxtidy-israel/skills/taxtidy-israel/references/pdf-workflow.md)
+
+The downloadable desktop CLI is a separate private-local distribution. Installing a hosted ZIP does not install that runtime. Where private execution is unavailable, use chat to build the checklist and reconcile reviewed, redacted figures manually.
 
 Use fictional examples when reporting a software issue. [TaxTidy Israel GitHub Issues](https://github.com/TimurMisharin/taxtidy-israel/issues)

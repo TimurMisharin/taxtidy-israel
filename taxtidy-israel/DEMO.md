@@ -1,6 +1,37 @@
-# Synthetic local demonstration
+# 🧪 Work through a fictional 2025 refund
 
-Executed on 2026-11-20 using the real local CLI in a new private synthetic case. No real taxpayer, mailbox, portal, upload or filing was involved. Runtime documents and secrets are excluded from this package.
+Two fictional employers withheld ₪12,000 on ₪120,000 of wages. The case also contains three records of a single ₪1,000 donation. This example shows how to import those records, inspect the estimate and return to the same case.
+
+## Run the example
+
+1. Install the local CLI and complete [Your first local case](SETUP.md#your-first-local-case). Use the same shell so `practice` and `case_root` still point to your new synthetic case. Its taxpayer alias must be `fictional-taxpayer`.
+2. Save the repository’s fictional `tests/fixtures/cases.json` as `$practice/cases.json`. Use the fixture from the same source revision as your CLI. The development fixture is separate from the installed archives. [Browse the fixture and choose the matching tag](https://github.com/TimurMisharin/taxtidy-israel/blob/main/tests/fixtures/cases.json)
+3. Run the commands below. This example uses the `jq` command to assemble an input for this specific case. TaxTidy itself reads JSON directly.
+
+```sh
+jq --slurpfile sample "$practice/cases.json" '{
+  case_id,
+  expected_revision: .revision,
+  observations: ($sample[0].baseline + $sample[0].phase2.donations),
+  eligibility: [$sample[0].phase2.profile]
+}' "$case_root/checkpoint.json" > "$practice/reviewed.json"
+
+taxtidy import-evidence --case-root "$case_root" --input "$practice/reviewed.json"
+taxtidy calculate --case-root "$case_root" --tax-year 2025 > "$practice/result.json"
+jq '.estimate | {direction, balance, currency, filing_ready}' "$practice/result.json"
+```
+
+Expect `estimated_refund`, the balance string `"5448.80"`, currency `ILS`, and `filing_ready: false`. The profile in the fixture supplies the reviewed coverage facts. An empty case or an unresolved conflict cannot support this figure. Read the [import schema](https://github.com/TimurMisharin/taxtidy-israel/blob/main/taxtidy-israel/skills/taxtidy-israel/references/case-format.md) before preparing other inputs.
+
+```sh
+taxtidy resume --case-root "$case_root" --language ru
+```
+
+The saved case retains the evidence and current estimate. The command above updates the preferred language. Filing remains unverified in this exercise. The longer demonstration below recorded a fictional draft event as a separate step.
+
+## Recorded demonstration
+
+On 20 November 2026 a longer run also exercised protected PDF review and attachment history. All people and records were fictional.
 
 ## Inputs and actual result
 
