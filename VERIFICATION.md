@@ -1,5 +1,13 @@
 # TaxTidy verification record
 
+## Bundled CLI documentation checks
+
+On 30 November 2026 the [worked example](taxtidy-israel/DEMO.md) produced `estimated_refund`, `"5448.80"`, `ILS` and `filing_ready: false` using Python 3.15.2 from source on Apple Silicon macOS.
+
+A separate installation rehearsal used a local macOS test tarball containing Python 3.12.14. The documented checksum, extraction, PATH, case creation, summary, evidence import, calculation and resume commands succeeded. A synthetic text PDF and Hebrew scan both reached `needs_review`. The scan used the separately installed Tesseract executable and verified language data. The full development suite passed 78 tests. All four agent and skill ZIP profiles passed their package checks.
+
+Release verification for the pinned 3.15.2 tarballs still requires the native macOS and Linux build results and verification of the published assets. The historical ZIP hashes below apply to their recorded snapshot.
+
 ## Cross-agent candidate 0.1.6
 
 Verification ran on 24 November 2026 using the [reviewed main snapshot 7f167d6](https://github.com/TimurMisharin/taxtidy-israel/commit/7f167d6ae3ad4332117146d9b12e35b3d746ad09) plus the cross-agent changes. [GitHub release v0.1.5](https://github.com/TimurMisharin/taxtidy-israel/releases/tag/v0.1.5) was the latest published release. OpenAI Platform listed 0.1.5 as unpublished with review status “Needs attention.” Version 0.1.6 is a local candidate pending review, tagging and publication.

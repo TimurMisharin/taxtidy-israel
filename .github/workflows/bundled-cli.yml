@@ -1,0 +1,55 @@
+name: Bundled Python CLI
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - ".github/workflows/bundled-cli.yml"
+      - "tools/build_cli.py"
+      - "tools/cli/**"
+      - "taxtidy-israel/**"
+      - "requirements-dev.lock"
+      - "tests/**"
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pypa/gh-action-pip-audit@1220774d901786e6f652ae159f7b6bc8fea6d266 # v1.1.0
+        with:
+          inputs: tools/cli/requirements.lock
+          no-deps: true
+          # Audit pinned versions without resolving wheels for the runner's own Python.
+          internal-be-careful-extra-flags: --disable-pip
+  build:
+    needs: audit
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, ubuntu-24.04]
+    timeout-minutes: 30
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          version: "0.13.8"
+          require-checksums: true
+          enable-cache: false
+      - name: Check the case and calculation engine on Python 3.15.2
+        run: uv run --no-project --python 3.15.2 python -m unittest tests.test_case tests.test_calculate tests.test_workflow
+      - name: Build and smoke-test the relocated CLI
+        run: uv run --no-project --python 3.15.2 tools/build_cli.py --output "$RUNNER_TEMP/taxtidy-artifacts"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: taxtidy-cli-${{ matrix.os }}
+          path: |
+            ${{ runner.temp }}/taxtidy-artifacts/taxtidy-*.tar.gz
+            ${{ runner.temp }}/taxtidy-artifacts/taxtidy-*.tar.gz.sha256
+          if-no-files-found: error

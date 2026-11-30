@@ -8,6 +8,10 @@ The portable plugin contains original source, references, blank templates, docum
 
 The test font is Copyright 2018 The Noto Project Authors, under SIL Open Font License 1.1. Preserve its license and notices when redistributing it; do not sell the font by itself or relicense it under AGPL. [Font source and license at the reviewed revision](https://github.com/notofonts/noto-fonts/tree/ffebf8c1ee449e544955a7e813c54f9b73848eac).
 
+## Local CLI bundle
+
+The separate local CLI archive contains a uv-managed CPython 3.15.2 distribution, pinned pypdf and cryptography wheels with their dependencies, and PyMuPDF Lite 2.1. The interpreter and installed wheels retain their license files. PyMuPDF Lite uses MuPDF and has the same AGPL/commercial licensing options as PyMuPDF. The archive excludes Tesseract and the OCR models. See the [Python distribution](https://github.com/astral-sh/python-build-standalone), [Python license](https://docs.python.org/3/license.html), and [PyMuPDF Lite distribution](https://pypi.org/project/pymupdf-lite/2.1/).
+
 ## Separately installed runtime
 
 PyMuPDF 2.1 (including its underlying MuPDF and integrated layout/LLM code) offers GNU AGPLv3 or Artifex commercial licensing. This project uses the open-source terms and supplies no commercial license. Free commercial use under AGPL is subject to its obligations; proprietary redistribution or hosted modifications may require a different licensing decision. Review the [upstream licensing documentation](https://pymupdf.readthedocs.io/en/latest/about.html) and the actual dependency's COPYING and bundled notices.
