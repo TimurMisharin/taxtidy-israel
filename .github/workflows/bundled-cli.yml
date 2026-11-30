@@ -23,7 +23,8 @@ jobs:
         with:
           inputs: tools/cli/requirements.lock
           no-deps: true
-          disable-pip: true
+          # Audit pinned versions without resolving wheels for the runner's own Python.
+          internal-be-careful-extra-flags: --disable-pip
   build:
     needs: audit
     strategy:
