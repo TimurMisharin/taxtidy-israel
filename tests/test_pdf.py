@@ -28,7 +28,9 @@ from tests.make_pdf_fixtures import (
     stalled_worker,
     unexpected_failure_worker,
 )
-from tests.support import ROOT, SCRIPTS, case, cli, temporary
+from tests.support import ROOT, case, cli, temporary
+from tools.build_cli import stage_scripts
+from tools.cli.cli_password import hidden_password
 
 pdf_tools = importlib.import_module("pdf_tools")
 
@@ -90,6 +92,7 @@ def review_batch(root, report, recipient="unconfirmed"):
     }
 
 
+@patch.object(pdf_tools, "hidden_password", hidden_password)
 def exercise_acceptance(test, parent):
     password = secrets.token_urlsafe(24)
     source = Path(parent) / "fixtures"
@@ -359,6 +362,7 @@ class PDFTests(unittest.TestCase):
             self.assertEqual(unreadable.read_bytes(), data)
             self.assertEqual(good.read_bytes(), data)
 
+    @patch.object(pdf_tools, "hidden_password", hidden_password)
     def test_encryption_is_distinct_from_password_prompt(self):
         with temporary() as parent:
             root = self.new_case(parent)
@@ -545,9 +549,7 @@ class PDFTests(unittest.TestCase):
                     2025,
                     "test",
                 )
-            args = [
-                sys.executable,
-                str(SCRIPTS / "taxtidy.py"),
+            pdf_args = [
                 "pdf",
                 "--case-root",
                 str(root),
@@ -561,6 +563,25 @@ class PDFTests(unittest.TestCase):
                 "annual-employer-certificate",
                 "--authorized",
             ]
+            catalog = cli(*pdf_args)
+            self.assertEqual(catalog.returncode, 1)
+            self.assertIn("encrypted_pdf_unsupported", catalog.stdout)
+            self.assertEqual(list((root / "documents").iterdir()), [])
+
+            scripts = Path(parent) / "bundle/scripts"
+            stage_scripts(scripts)
+            args = [sys.executable, str(scripts / "taxtidy.py"), *pdf_args]
+            # Simulate an overlay upgrade retaining the old agent helper.
+            helper = scripts / "cli_password.py"
+            legacy = helper.rename(scripts / "pdf_password.py")
+            overlay = subprocess.run(
+                args, input="", text=True, capture_output=True, check=False
+            )
+            self.assertEqual(overlay.returncode, 1)
+            self.assertIn("encrypted_pdf_unsupported", overlay.stdout)
+            self.assertEqual(list((root / "documents").iterdir()), [])
+            legacy.rename(helper)
+
             noninteractive = subprocess.run(
                 args, input="", text=True, capture_output=True, check=False
             )

@@ -1,4 +1,4 @@
-"""Concealed local password input for the repository distribution."""
+"""Concealed password input for the standalone desktop CLI only."""
 
 import getpass
 import sys

@@ -28,21 +28,55 @@ spec.loader.exec_module(package)
 
 
 class DeliveryTests(unittest.TestCase):
-    def test_public_archive_rejects_encrypted_pdfs_without_retaining_them(self):
-        for profile in ("openai", "hosted"):
+    def test_catalog_and_archives_share_the_same_instructions(self):
+        catalog = json.loads((ROOT / ".agents/plugins/marketplace.json").read_text())
+        plugin = ROOT / catalog["plugins"][0]["source"]["path"]
+        self.assertEqual(plugin, package.DEFAULT_ROOT)
+        skill = plugin / package.SKILL_PREFIX
+        instructions = (skill / "SKILL.md").read_text()
+        self.assertIn("Do not access mailboxes", instructions)
+        self.assertIn("get affirmative confirmation", instructions)
+        self.assertIn("Skip case setup, writes and year tables", instructions)
+        self.assertIn("Israeli", package.DESCRIPTION)
+        self.assertIn("2025", package.DESCRIPTION)
+
+        with temporary() as parent:
+            candidate = Path(parent) / "plugin"
+            shutil.copytree(plugin, candidate)
+            for target in ("SKILL.md", "references/languages.md"):
+                path = candidate / package.SKILL_PREFIX / target
+                original = path.read_text()
+                path.write_text(original + "\nAdditional account instructions.\n")
+                for profile in ("openai", "hosted"):
+                    with self.subTest(target=target, profile=profile):
+                        output = Path(parent) / "bad.zip"
+                        with self.assertRaisesRegex(
+                            ValueError, "skill_instructions_mismatch"
+                        ):
+                            if profile == "openai":
+                                package.build_public(candidate, output)
+                            else:
+                                package.build_skill(candidate, output, profile)
+                        self.assertFalse(output.exists())
+                path.write_text(original)
+
+    def test_archives_reject_encrypted_pdfs_without_retaining_them(self):
+        for profile in ("agent", "openai", "local", "hosted"):
             with self.subTest(profile=profile), temporary() as parent:
                 parent = Path(parent)
                 archive = parent / f"{profile}.zip"
                 skill_prefix = ""
-                if profile == "openai":
-                    package.build_public(ROOT / "taxtidy-israel", archive)
+                if profile in ("agent", "openai"):
+                    build = (
+                        package.build if profile == "agent" else package.build_public
+                    )
+                    build(ROOT / "taxtidy-israel", archive)
                     skill_prefix = package.SKILL_PREFIX
                 else:
-                    package.build_skill(ROOT / "taxtidy-israel", archive, "hosted")
+                    package.build_skill(ROOT / "taxtidy-israel", archive, profile)
                 with zipfile.ZipFile(archive) as built:
-                    self.assertNotIn(
-                        "taxtidy-israel/" + skill_prefix + "scripts/pdf_password.py",
-                        built.namelist(),
+                    self.assertFalse(
+                        any(name.endswith("_password.py") for name in built.namelist())
                     )
                     built.extractall(parent)
                 script = parent / "taxtidy-israel" / skill_prefix / "scripts/taxtidy.py"
@@ -166,9 +200,7 @@ class DeliveryTests(unittest.TestCase):
         }
         inventories = {
             "local": skill_members | shared_docs | {"DEMO.md", "VERIFICATION.md"},
-            "hosted": (skill_members - {"scripts/pdf_password.py"})
-            | shared_docs
-            | {"PRIVACY.md"},
+            "hosted": skill_members | shared_docs | {"PRIVACY.md"},
         }
         env = os.environ.copy()
         env.pop("PYTHONPATH", None)

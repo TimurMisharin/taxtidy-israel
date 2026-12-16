@@ -36,10 +36,8 @@ def record(root, event):
     return cli("record-event", "--case-root", root, "--input", path)
 
 
-def view(root, action="summary", language="he"):
-    return cli(
-        action, "--case-root", root, "--language", language, "--as-of", "2026-11-19"
-    )
+def view(root, action="summary", language="he", as_of="2026-11-19"):
+    return cli(action, "--case-root", root, "--language", language, "--as-of", as_of)
 
 
 def selected_year(public, tax_year=2025):
@@ -320,6 +318,64 @@ class WorkflowTests(unittest.TestCase):
                         ),
                         Decimal("5098.80"),
                     )
+
+    def test_resume_keeps_both_scenarios_until_evidence_changes(self):
+        with temporary() as parent:
+            root, state = annual_baseline(parent)
+            case.import_evidence(root, batch(state, fixture()["phase2"]["reserve"]))
+            expected = {
+                "assistance_excluded": "5142.00",
+                "assistance_taxable": "4742.00",
+            }
+            for scenario in (*expected, "assistance_excluded"):
+                case.calculate_case(root, 2025, scenario)
+            for action in ("summary", "resume"):
+                public = json.loads(view(root, action).stdout)
+                year = selected_year(public)
+                self.assertIsNone(year["estimate"])
+                self.assertEqual(year["reasons"], ["unresolved_assistance_program"])
+                self.assertEqual(len(year["scenarios"]), 2)
+                self.assertEqual(
+                    {s["scenario"]: s["balance"] for s in year["scenarios"]}, expected
+                )
+                table = next(y for y in public["year_table"] if y["tax_year"] == 2025)
+                self.assertEqual(table["scenarios"], year["scenarios"])
+                self.assertEqual(json.loads((root / "summary.md").read_text()), public)
+            case.import_evidence(
+                root, batch(case.load(root), [fixture()["conflicting_106"]])
+            )
+            self.assert_blocked(view(root, "resume"), root)
+
+    def test_as_of_filters_by_observation_before_supersession(self):
+        with temporary() as parent:
+            root, _ = annual_baseline(parent)
+            events = fixture()["phase3"]
+            draft = events["draft"]
+            ack = reviewed_copy(
+                events["ack"], observed_at="2026-11-20", supersedes=[case.digest(draft)]
+            )
+            for event in (
+                draft,
+                ack,
+                events["accepted"],
+                reviewed_copy(spouse_route()),
+            ):
+                self.assertEqual(record(root, event).returncode, 0)
+            before = selected_year(json.loads(view(root, as_of="2026-01-01").stdout))
+            self.assertEqual(before["filing"]["state"], "unverified")
+            self.assertEqual(before["filing"]["attachments"], [])
+            self.assertEqual(before["route"]["recorded"], [])
+            prior = selected_year(json.loads(view(root, "resume").stdout))
+            self.assertEqual(prior["filing"]["state"], "draft")
+            self.assertEqual(prior["route"]["verified_form"], "1301")
+            latest = json.loads(view(root, as_of="2026-11-20").stdout)
+            self.assertEqual(
+                selected_year(latest)["filing"]["state"], "filing_completed"
+            )
+            self.assertEqual(
+                selected_year(latest)["route"]["candidate_forms"], ["correction"]
+            )
+            self.assertEqual(json.loads((root / "summary.md").read_text()), latest)
 
     def test_state_matching_and_untrusted_sources(self):
         with temporary() as parent:
@@ -951,6 +1007,10 @@ class WorkflowTests(unittest.TestCase):
                 public["years"][0]["deadlines"][0]["effective_deadline"], "2026-12-31"
             )
             self.assertEqual(public["years"][0]["deadlines"][0]["days_remaining"], 42)
+            earlier = json.loads(view(root, as_of="2026-11-18").stdout)
+            self.assertEqual(selected_year(earlier, 2020)["deadlines"], [])
+            self.assertEqual(selected_year(earlier)["estimate"], due)
+            self.assertIn("current checkpoint", earlier["as_of_scope"])
             block = record(root, fixture()["phase3"]["portal_block"])
             self.assertEqual(block.returncode, 0, block.stderr)
             inquiry = selected_year(json.loads(view(root).stdout))["inquiry_drafts"][0]
@@ -1000,7 +1060,9 @@ class WorkflowTests(unittest.TestCase):
                     details["route_status"] = "unresolved"
                     event["event_date"] = event["observed_at"] = "2026-11-20"
                     self.assertEqual(record(root, reviewed_copy(event)).returncode, 0)
-                    route = selected_year(json.loads(view(root).stdout))["route"]
+                    route = selected_year(
+                        json.loads(view(root, as_of="2026-11-20").stdout)
+                    )["route"]
                     self.assertEqual(route["route_status"], "unresolved")
                     self.assertIsNone(route["verified_submission"])
                     self.assertIn("year- and form-specific", route["evidence_needed"])
@@ -1011,7 +1073,9 @@ class WorkflowTests(unittest.TestCase):
                     event["event_date"] = event["observed_at"] = "2026-11-21"
                 result = record(root, reviewed_copy(event))
                 self.assertEqual(result.returncode, 0, result.stderr)
-                route = selected_year(json.loads(view(root, "resume").stdout))["route"]
+                route = selected_year(
+                    json.loads(view(root, "resume", as_of="2026-11-21").stdout)
+                )["route"]
                 self.assertEqual(route["route_status"], "verified")
                 self.assertEqual(route["verified_form"], "1301")
                 self.assertEqual(route["verified_submission"], mode)
@@ -1042,9 +1106,9 @@ class WorkflowTests(unittest.TestCase):
             result = record(root, reviewed_copy(event))
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assertEqual(
-                selected_year(json.loads(view(root).stdout))["route"][
-                    "verified_submission"
-                ],
+                selected_year(json.loads(view(root, as_of="2026-11-20").stdout))[
+                    "route"
+                ]["verified_submission"],
                 "separate",
             )
             event["event_date"] = event["observed_at"] = "2026-11-21"
@@ -1059,9 +1123,9 @@ class WorkflowTests(unittest.TestCase):
             result = record(root, reviewed_copy(event))
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assertEqual(
-                selected_year(json.loads(view(root).stdout))["route"][
-                    "verified_submission"
-                ],
+                selected_year(json.loads(view(root, as_of="2026-11-21").stdout))[
+                    "route"
+                ]["verified_submission"],
                 "separate",
             )
 
@@ -1115,7 +1179,7 @@ class WorkflowTests(unittest.TestCase):
             )
             result = record(root, reviewed_copy(event))
             self.assertEqual(result.returncode, 0, result.stderr)
-            row = selected_year(json.loads(view(root).stdout))
+            row = selected_year(json.loads(view(root, as_of="2026-11-20").stdout))
             self.assertEqual(row["route"]["candidate_forms"], ["correction"])
             self.assertEqual(row["route"]["verified_form"], "correction")
             self.assertIsNone(row["next_control_he"])

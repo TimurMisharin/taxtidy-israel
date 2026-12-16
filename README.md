@@ -14,7 +14,7 @@ Install the plugin or skill for your host and open a new conversation. Begin wit
 
 > I worked for two employers in a fictional 2025 case. Answer in English. Which fields should I compare on their טופס 106 forms? What receipt would prove I filed?
 
-For hosted pilots use fictional data. The public edition uses minimum redacted inputs after you confirm redaction. Retrieve your own records and handle account access, messages and filing yourself. [Privacy notice](PRIVACY.md)
+For hosted pilots use fictional data. Every installation uses the same instructions. Share only the necessary figures and confirm redaction before file review. Retrieve your own records and handle account access, messages and filing yourself. [Privacy notice](PRIVACY.md)
 
 ## 💻 Use the CLI on your computer
 

@@ -10,8 +10,6 @@ Existing inquiry reference/status: [check before creating another]
 Precise question: [event-specific fact, ownership/4430 judgment, or tax-file classification/form needed to resolve the exact blocker]
 Requested response/document: [year-specific certificate or explanation]
 
-Sending requires explicit recipient/purpose authorization and an observed send. This is a draft, not a sent message.
+The taxpayer checks for an existing inquiry, reviews the draft and sends it. Record a sent status only with reviewed, redacted evidence of the taxpayer's action.
 
-Portal blocker: [exact observed message, active taxpayer/year/form/draft version, rejected and accepted filenames]
-Reconnection check: [existing inquiry status; saved draft and accepted attachment references before retry]
-If an inquiry already exists, check its status before opening another. No draft is a sent message; include explicit recipient and purpose authorization plus observed send reference for any sent status.
+For a portal issue, include placeholders for the redacted message, tax year, form, version and attachment attempts. The taxpayer verifies the saved draft and any accepted attachments before retrying.

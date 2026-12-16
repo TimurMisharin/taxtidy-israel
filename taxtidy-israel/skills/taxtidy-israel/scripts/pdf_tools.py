@@ -19,8 +19,9 @@ import pymupdf
 from pypdf import PdfReader, PdfWriter
 from pypdf.errors import PyPdfError
 
-if Path(__file__).with_name("pdf_password.py").is_file():
-    from pdf_password import hidden_password
+# A leftover pdf_password.py from an older plugin must never enable prompts.
+if Path(__file__).with_name("cli_password.py").is_file():
+    from cli_password import hidden_password
 else:
     hidden_password = None
 

@@ -7,6 +7,7 @@ __pycache__/
 dist/
 .docs/
 .prompts/
+.receipt-upload.*/
 graphify-out/
 .env
 .env.*

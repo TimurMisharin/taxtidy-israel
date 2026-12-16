@@ -1,14 +1,16 @@
-# TaxTidy Israel local setup
+# TaxTidy Israel setup
 
 **Before installation or activation, read the [bilingual legal notice](LICENSE-NOTICE.md).** TaxTidy is a general-purpose aid provided as is. It does not replace tax, legal, financial, accounting, or other professional advice. See the [AGPL-3.0-only license](LICENSE) and [third-party notices](THIRD_PARTY_NOTICES.md).
 
 ## Start in chat
 
-Install the plugin or skill for your host, open a new conversation and give it a tax year and a goal. Use fictional data for your first session. Hebrew is the default. Ask for English, Russian or Arabic to keep the official Hebrew form names alongside your preferred language. [Host installation guide](https://github.com/TimurMisharin/taxtidy-israel/blob/main/INSTALLATION.md)
+Install the plugin or skill for your host, open a new conversation and give it a tax year and a goal. Use fictional data for hosted pilots. For other cases start with aliases and totals. Confirm redaction before any file or excerpt is read. You retrieve records, access accounts, send messages and file. [Privacy notice](https://github.com/TimurMisharin/taxtidy-israel/blob/main/PRIVACY.md) Hebrew is the default. Ask for English, Russian or Arabic to keep the official Hebrew form names alongside your preferred language. [Host installation guide](https://github.com/TimurMisharin/taxtidy-israel/blob/main/INSTALLATION.md)
 
 > Help me prepare a checklist for a fictional 2025 refund claim with two employers. Answer in English. Which figures do I need from each טופס 106?
 
 ## Install the local CLI
+
+These optional instructions are for the taxpayer running commands on their own computer. Installing a skill does not install a CLI or grant account access.
 
 Use a release that lists a CLI tarball and checksum for your executor. Apple Silicon macOS uses `macos-arm64` and x86-64 Linux uses `linux-x86_64`. Verify the checksum, extract the full directory and add it to PATH. The launcher uses its own Python 3.15.2 and PDF libraries. Only maintainers building that archive need uv. [Download and verify](https://github.com/TimurMisharin/taxtidy-israel/blob/main/INSTALLATION.md#install-the-local-cli)
 
@@ -42,7 +44,7 @@ taxtidy pdf --case-root "$case_root" --input "$practice/sample.pdf" \
   --owner fictional-taxpayer --tax-year 2025 --purpose annual-employer-certificate --authorized
 ```
 
-If an authorized original is encrypted, the private local edition can prompt for an already known password at a concealed terminal prompt. Keep passwords out of chat, command arguments and case files. Hosted and public editions accept only unencrypted PDFs.
+Every plugin, skill and source install rejects encrypted PDFs. Only the separate CLI tarball supports an authorized protected PDF through a concealed terminal prompt on your computer. Keep passwords out of chat, command arguments and case files.
 
 ## OCR for scanned documents
 
@@ -65,7 +67,7 @@ taxtidy pdf --case-root "$case_root" --input "$practice/scan.pdf" \
 
 ## Running from source
 
-For a source installation, prepare an isolated Python 3.15.2 or 3.12.14 environment. From the bundled `skills/taxtidy-israel` directory, run the commands below using that environment. For the examples above, substitute `python3 scripts/taxtidy.py` for `taxtidy`. [Pinned requirements](skills/taxtidy-israel/requirements.txt)
+For a source installation, prepare an isolated Python 3.15.2 or 3.12.14 environment. From the bundled `skills/taxtidy-israel` directory, run the commands below using that environment. For the unencrypted examples above, substitute `python3 scripts/taxtidy.py` for `taxtidy`. [Pinned requirements](skills/taxtidy-israel/requirements.txt)
 
 ```sh
 python3 -m pip install -r requirements.txt

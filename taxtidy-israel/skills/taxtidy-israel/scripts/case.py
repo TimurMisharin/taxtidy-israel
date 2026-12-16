@@ -415,7 +415,7 @@ def exact_sum(values):
         return sum(values, Decimal(0))
 
 
-def reconcile(state):
+def reconcile(state, *, check_ytd_coverage=True):
     """Retain observations; select one annual base or safe non-overlapping months."""
     old = {i["id"]: i for i in state["economic_items"]}
     grouped = {}
@@ -498,12 +498,13 @@ def reconcile(state):
                 )
             )
         ]
-        # Employment-period evidence does not require a complete payroll total.
+        # A cumulative slip can prove wider employment coverage without being additive.
+        period_sources = monthly + ytd if check_ytd_coverage else monthly
         for certificate in annual:
             for field in ("period_start", "period_end"):
                 outside = [
                     o
-                    for o in monthly
+                    for o in period_sources
                     if (
                         o[field] < certificate[field]
                         if field == "period_start"
@@ -936,8 +937,14 @@ def validate(state):
             reviewed_fact(record, state)
     derived = copy.deepcopy(state)
     reconcile(derived)
+    expected = derived
+    if derived["conflicts"] != state["conflicts"]:
+        # Accept a previous schema-v1 projection only if it matches the old rule
+        # exactly. Always return the newly reconciled conflicts to the caller.
+        expected = copy.deepcopy(state)
+        reconcile(expected, check_ytd_coverage=False)
     for name in ("economic_items", "conflicts", "requirements"):
-        require(derived[name] == state[name], "derived_state_mismatch")
+        require(expected[name] == state[name], "derived_state_mismatch")
     for name in ("eligibility", "assumptions"):
         for value in state[name]:
             require(
@@ -948,13 +955,13 @@ def validate(state):
             )
     for result in state["results"]:
         validate_reference(result, state)
-    return state
+    return derived
 
 
 def projection(
     state, taxpayer, tax_year, rule_pack_digest, engine_version, scenario=None
 ):
-    validate(state)
+    state = validate(state)
     require(
         taxpayer == state["taxpayer_id"] and tax_year in state["years"],
         "owner_year_mismatch",
@@ -987,6 +994,7 @@ def projection(
         "conflicts": records(relevant(state["conflicts"])),
         "eligibility": records(
             relevant(state["eligibility"])
+            + donation_disputes(state, tax_year)
             + [
                 {
                     "owner": r["owner"],
@@ -994,10 +1002,10 @@ def projection(
                     "kind": "route_facts",
                     "checks": r["details"]["checks"],
                     "spouse": r["details"]["spouse"],
+                    "supports_unmarried_profile": unmarried_route(r),
                     "provenance": r["provenance"],
                 }
                 for r in workflow_records(state, "route", tax_year, False)
-                if r.get("record_type") == "workflow_event" and r["kind"] == "route"
             ]
         ),
         "scenario": scenario,
@@ -1018,7 +1026,7 @@ def input_digest(
 
 def wage_summary(state):
     """Reconciliation output only; never a tax/refund estimate."""
-    validate(state)
+    state = validate(state)
     output = []
     for y in sorted(state["years"]):
         items = [
@@ -1593,8 +1601,26 @@ def load_rules():
     return pack
 
 
+def unmarried_route(route):
+    details = route["details"]
+    family = details.get("family_route")
+    if family:
+        if family["submission"] != "individual":
+            return False
+        effective = family["effective_date"]
+        if family["marital_status"] in {"divorced", "widowed"}:
+            return (
+                effective is not None
+                and date.fromisoformat(effective).year < route["tax_year"]
+            )
+        if family["marital_status"] != "never_married" or effective is not None:
+            return False
+    # A never-married declaration must also agree with the legacy spouse review.
+    return all(v in {"not_applicable", "none"} for v in details["spouse"].values())
+
+
 def calculation_inputs(state, tax_year):
-    validate(state)
+    state = validate(state)
     require(
         type(tax_year) is int and tax_year == 2025 and tax_year in state["years"],
         "unsupported_tax_year",
@@ -1616,25 +1642,23 @@ def calculation_inputs(state, tax_year):
         "unsupported_equity_facts",
     )
     for route in workflow_records(state, "route", tax_year, False):
-        if (
-            route.get("record_type") == "workflow_event"
-            and route["tax_year"] == tax_year
-        ):
-            require(
-                all(
-                    route["details"]["checks"][k] is False
-                    for k in (
-                        "self_employment",
-                        "foreign_income",
-                        "foreign_assets",
-                        "rental_income",
-                        "retirement",
-                        "residence_change",
-                        "family_change",
-                    )
-                ),
-                "unsupported_or_incomplete_route_facts",
-            )
+        require(
+            unmarried_route(route)
+            and all(
+                route["details"]["checks"][k] is False
+                for k in (
+                    "self_employment",
+                    "foreign_income",
+                    "foreign_assets",
+                    "rental_income",
+                    "retirement",
+                    "residence_change",
+                    "family_change",
+                )
+            ),
+            "unsupported_or_incomplete_route_facts",
+        )
+    require(not donation_disputes(state, tax_year), "unverified_donation_eligibility")
     profiles = [
         v
         for v in active_facts(state, "profile")
@@ -1799,7 +1823,11 @@ def _calculate_case(path, tax_year, scenario=None, publish=None):
         artifact_hash = hashlib.sha256(artifact_bytes).hexdigest()
         name = f"calculations/{tax_year}-{fingerprint}.json"
         for ref in state["results"]:
-            if ref.get("purpose") == "annual_estimate" and ref["tax_year"] == tax_year:
+            if (
+                ref.get("purpose") == "annual_estimate"
+                and ref["tax_year"] == tax_year
+                and ref["scenario"] == scenario
+            ):
                 ref["status"] = "stale"
                 ref["reason"] = "superseded_calculation"
         reference = {
@@ -1885,6 +1913,10 @@ SPOUSE_CHECKS = {
 
 ANNUAL_ROUTE_FORMS = {"135", "1301", "correction"}
 CORRECTION_OUTCOMES = {"correction_accepted", "revised_assessment_issued"}
+AS_OF_SCOPE = (
+    "Include workflow events and deadlines observed through this date. "
+    "Estimates and local documents use the current checkpoint."
+)
 
 
 def validate_family_route(event, details):
@@ -2488,7 +2520,13 @@ def workflow_records(state, kind, tax_year, verified=True):
         and r["kind"] == kind
         and r["tax_year"] == tax_year
     ]
-    superseded = {identity for r in values for identity in r.get("supersedes", [])}
+    # A registry lookup with no result cannot correct an earlier finding.
+    superseded = {
+        identity
+        for r in values
+        if kind != "donation_registry" or r["details"]["status"] != "missing"
+        for identity in r.get("supersedes", [])
+    }
     return [
         r
         for r in values
@@ -2594,15 +2632,16 @@ def filing_projection(state, tax_year):
     }
 
 
-def donation_projection(state, tax_year, filing):
+DONATION_DISPUTES = {"cancelled", "wrong_taxpayer", "unresolved"}
+
+
+def donation_receipts(state, tax_year):
     registry = workflow_records(state, "donation_registry", tax_year)
-    filed = workflow_records(state, "filed_donation", tax_year)
     observations = {
         digest(o): o
         for o in state["observations"]
         if o["kind"] == "donation" and o["tax_year"] == tax_year
     }
-    rows = []
     for item in state["economic_items"]:
         obs = observations.get(item["selected_observation"])
         if obs is None:
@@ -2613,8 +2652,41 @@ def donation_projection(state, tax_year, filing):
             for e in registry
             if (e["details"]["issuer"], e["details"]["receipt_id"]) == (issuer, receipt)
         ]
-        latest = max((e["observed_at"] for e in checks), default=None)
-        current = {e["details"]["status"] for e in checks if e["observed_at"] == latest}
+        by_date = {}
+        for check in checks:
+            by_date.setdefault(check["observed_at"], set()).add(
+                check["details"]["status"]
+            )
+        status = "unverified"
+        for day in sorted(by_date):
+            findings = by_date[day]
+            # A missing entry cannot resolve an earlier cancellation or dispute.
+            if len(findings) > 1 or (
+                findings == {"missing"} and status in DONATION_DISPUTES
+            ):
+                status = "unresolved"
+            else:
+                status = next(iter(findings))
+        yield item, issuer, receipt, status, checks
+
+
+def donation_disputes(state, tax_year):
+    return [
+        {
+            "kind": "donation_registry",
+            "issuer": issuer,
+            "receipt_id": receipt,
+            "status": status,
+        }
+        for _, issuer, receipt, status, _ in donation_receipts(state, tax_year)
+        if status in DONATION_DISPUTES
+    ]
+
+
+def donation_projection(state, tax_year, filing):
+    filed = workflow_records(state, "filed_donation", tax_year)
+    rows = []
+    for item, issuer, receipt, status, checks in donation_receipts(state, tax_year):
         returns = []
         for row in filing["returns"]:
             if row["status"] != "filing_completed":
@@ -2649,11 +2721,7 @@ def donation_projection(state, tax_year, filing):
                     if item["calculation_completeness"] == "provisional"
                     else None
                 ),
-                "registry_status": next(iter(current))
-                if len(current) == 1
-                else "unverified"
-                if not current
-                else "unresolved",
+                "registry_status": status,
                 "registry_evidence": [event_projection(e) for e in checks],
                 "filed_returns": returns,
             }
@@ -2831,21 +2899,22 @@ def deadline_projection(state, tax_year, as_of):
             ).read_text()
         )
         source = next(r for r in services["refund_claims"] if r["refund_year"] == 2020)
-        rows.append(
-            {
-                "category": "refund_claim",
-                "base_deadline": source["claim_deadline"],
-                "effective_deadline": source["claim_deadline"],
-                "extension_deadline": None,
-                "extension_applicable": False,
-                "extension_reference": None,
-                "source_url": source["url"],
-                "observed_at": source["observed_at"],
-                "days_remaining": (
-                    date.fromisoformat(source["claim_deadline"]) - as_of
-                ).days,
-            }
-        )
+        if source["observed_at"] <= as_of.isoformat():
+            rows.append(
+                {
+                    "category": "refund_claim",
+                    "base_deadline": source["claim_deadline"],
+                    "effective_deadline": source["claim_deadline"],
+                    "extension_deadline": None,
+                    "extension_applicable": False,
+                    "extension_reference": None,
+                    "source_url": source["url"],
+                    "observed_at": source["observed_at"],
+                    "days_remaining": (
+                        date.fromisoformat(source["claim_deadline"]) - as_of
+                    ).days,
+                }
+            )
     return sorted(rows, key=lambda r: r["effective_deadline"])
 
 
@@ -2996,21 +3065,21 @@ def display_state(raw):
 
 def summary_projection(fd, state, as_of):
     pack = load_rules()
+    # Apply the observation cutoff before supersession. Monetary checks must
+    # always see the complete checkpoint, including newer conflicting facts.
+    cutoff = as_of.isoformat()
+    history = state.copy()
+    for key in ("events", "routes", "eligibility"):
+        history[key] = [
+            record
+            for record in state[key]
+            if type(record) is dict
+            and record.get("record_type") == "workflow_event"
+            and record["observed_at"] <= cutoff
+        ]
     years = []
     for tax_year in state["years"]:
         estimate, reference, scenarios, reasons = None, None, [], []
-        try:
-            estimate = current_result(fd, state, tax_year, pack)
-            reference = next(
-                r
-                for r in state["results"]
-                if r.get("purpose") == "annual_estimate"
-                and r["tax_year"] == tax_year
-                and r["scenario"] is None
-                and r["status"] == "current"
-            )
-        except CaseError as exc:
-            reasons.append(exc.code)
         for ref in state["results"]:
             if ref["tax_year"] != tax_year:
                 continue
@@ -3027,6 +3096,21 @@ def summary_projection(fd, state, as_of):
                     )
                 except CaseError as exc:
                     reasons.append(exc.code)
+        if scenarios:
+            reasons.append("unresolved_assistance_program")
+        else:
+            try:
+                estimate = current_result(fd, state, tax_year, pack)
+                reference = next(
+                    r
+                    for r in state["results"]
+                    if r.get("purpose") == "annual_estimate"
+                    and r["tax_year"] == tax_year
+                    and r["scenario"] is None
+                    and r["status"] == "current"
+                )
+            except CaseError as exc:
+                reasons.append(exc.code)
         conflicts = [
             c
             for c in state["conflicts"]
@@ -3065,7 +3149,7 @@ def summary_projection(fd, state, as_of):
                         "manual_step": "Ask this employer's payroll department for Form 106 for the tax year.",
                     }
                 )
-        equity = equity_projection(state, tax_year)
+        equity = equity_projection(history, tax_year)
         for question in equity["questions"]:
             requests.append(
                 {
@@ -3087,7 +3171,7 @@ def summary_projection(fd, state, as_of):
                     else "Review the stated coverage/completeness blocker; recalculate after verified evidence is imported.",
                 }
             )
-        blockers = workflow_records(state, "portal_block", tax_year)
+        blockers = workflow_records(history, "portal_block", tax_year)
         inquiries = []
         for blocker in blockers:
             d = blocker["details"]
@@ -3104,10 +3188,10 @@ def summary_projection(fd, state, as_of):
                     "question": "What is the official next step or alternative for this message, year, form and version?",
                 }
             )
-        deadlines = deadline_projection(state, tax_year, as_of)
-        filing = filing_projection(state, tax_year)
-        route = route_projection(state, tax_year, as_of.year, filing)
-        donations = donation_projection(state, tax_year, filing)
+        deadlines = deadline_projection(history, tax_year, as_of)
+        filing = filing_projection(history, tax_year)
+        route = route_projection(history, tax_year, as_of.year, filing)
+        donations = donation_projection(history, tax_year, filing)
         for receipt in donations:
             if receipt["registry_status"] in {"missing", "wrong_taxpayer"}:
                 inquiries.append(
@@ -3162,10 +3246,10 @@ def summary_projection(fd, state, as_of):
                 "donations": donations,
                 "payroll_relief": [
                     event_projection(e)
-                    for e in workflow_records(state, "payroll_relief", tax_year)
+                    for e in workflow_records(history, "payroll_relief", tax_year)
                 ],
                 "equity": equity,
-                "gross_forecast": forecast_projection(state, tax_year),
+                "gross_forecast": forecast_projection(history, tax_year),
                 "can_finish_now": "Review the checked estimate and filing requirements"
                 if estimate
                 else "Collect and reconcile documents; local numeric calculation is unavailable for this year"
@@ -3188,7 +3272,8 @@ def summary_projection(fd, state, as_of):
         "case_id": state["case_id"],
         "revision": state["revision"],
         "preferred_language": state["preferred_language"],
-        "as_of": as_of.isoformat(),
+        "as_of": cutoff,
+        "as_of_scope": AS_OF_SCOPE,
         "mailbox_connected": False,
         "portal_actions_available": False,
         "years": years,

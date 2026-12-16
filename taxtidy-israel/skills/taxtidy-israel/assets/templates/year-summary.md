@@ -6,4 +6,4 @@ Route/deadline/official source/taxpayer extension: [verify for the actual year; 
 Evidence references and assumptions: [private checkpoint references]
 Stale calculations: [metadata/reason only; no old amount in the current estimate column]
 
-Populate this table only from the current summary/resume projection. Never copy old amounts from results or summary.md. List base/effective deadline and verified extension separately. Include the Hebrew public service label in the actual localized reply and explain that it does not establish route eligibility or authorize submission. Importing documents does not enable an unsupported numeric year.
+Populate this table only from the current summary/resume projection. Never copy old amounts from results or summary.md. List base/effective deadline and verified extension separately. When present, include the Hebrew public service label and translation in the localized reply and explain that it does not establish route eligibility or authorize submission. For historical questions explain which records the date filters. Exclude cached amounts, and distinguish current estimates from historical workflow evidence.

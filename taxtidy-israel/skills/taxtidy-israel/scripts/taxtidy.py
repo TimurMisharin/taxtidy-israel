@@ -67,7 +67,7 @@ def main():
         )
         view.add_argument("--case-root", required=True)
         view.add_argument("--language")
-        view.add_argument("--as-of")
+        view.add_argument("--as-of", metavar="YYYY-MM-DD", help=case.AS_OF_SCOPE)
         if name == "resume":
             view.add_argument(
                 "--input", help="Reviewed newly available evidence import"
