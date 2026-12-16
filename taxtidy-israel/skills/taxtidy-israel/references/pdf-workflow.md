@@ -33,6 +33,6 @@ python scripts/taxtidy.py summary --case-root /absolute/private/case
 
 `attachment_ready` is derived from structural checks, exact source/copy/report hashes and the manual/recipient review. Summary rechecks the files; changed or unverifiable bytes suppress readiness. This local flag does not establish portal policy acceptance, legal filing acceptability or filing completion. Processing/review alone does not alter numeric tax evidence or resolve missing Form106 evidence; import reviewed structured figures separately after reconciling them.
 
-The taxpayer checks the year, form, recipient requirements and filename before uploading. They verify the exact status afterward and retain accepted copies. With a redacted warning, identify the failed attempt and explain how to prepare a corrected copy. The taxpayer handles all changes to their draft and attachments.
+Local review never authorizes an upload. For a requested draft attachment, follow [browser assistance](portal-and-routing.md#browser-assistance). Check the exact recipient version. Never silently substitute a redacted review copy or OCR derivative for the approved file.
 
 Technical references: [pypdf reader/writer](https://pypdf.readthedocs.io/en/latest/modules/PdfWriter.html), [PyMuPDF document APIs](https://pymupdf.readthedocs.io/en/latest/document.html), [Tesseract installation and models](https://tesseract-ocr.github.io/tessdoc/Installation.html). These are software sources, not tax rules or recipient acceptance policies.

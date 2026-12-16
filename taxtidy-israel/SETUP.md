@@ -14,7 +14,9 @@ and include the Hebrew names of the forms.
 
 TaxTidy defaults to Hebrew. You can also ask in English, Russian or Arabic.
 
-**Keep your records private.** Use fictional data for hosted trials. For your own case, start with totals and labels like “Employer A”. Confirm that you removed personal details before sharing a file or excerpt. You handle account access, messages and filing. [Privacy notice](https://github.com/TimurMisharin/taxtidy-israel/blob/main/PRIVACY.md)
+**Keep your records private.** Use fictional data for trials. Confirm redaction before sharing a file or excerpt. Keep passwords and codes out of chat. [Privacy notice](https://github.com/TimurMisharin/taxtidy-israel/blob/main/PRIVACY.md)
+
+With your permission, supported apps can [find receipts and help fill a draft](https://github.com/TimurMisharin/taxtidy-israel/blob/main/README.md#email-and-drafts). Specify the mailbox, year and records for a read-only search. Sign in yourself, authorize draft changes separately and approve the exact attachments. You review, sign, transmit and submit the return.
 
 ## Install the local CLI
 

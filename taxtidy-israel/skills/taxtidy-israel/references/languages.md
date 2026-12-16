@@ -1,6 +1,6 @@
 # Language and returning cases
 
-Answer in the requested language, with Hebrew names alongside translations. Only describe a saved case after the user requests private execution, confirms fictional or redacted inputs and supplies the private case root. Apply the same checks before opening new files. The taxpayer handles all accounts.
+Answer in the requested language, with Hebrew names alongside translations. Only describe a saved case after the user requests private execution, confirms fictional or redacted inputs and supplies the private case root. Apply the same checks before opening new local files. Saved preferences and prior searches never grant account access.
 
 Use `resume --input` for reviewed new evidence and `--language` for a requested saved preference. Never quote a cached result or old summary. A new טופס 106 can resolve the missing-document flag while conflicting wages still block the estimate. Ask payroll for a correction or explanation of the specific discrepancy. Recalculate only after the evidence is resolved and coverage is supported.
 

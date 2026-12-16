@@ -222,6 +222,7 @@ class WorkflowTests(unittest.TestCase):
                     )
                     self.assertEqual(public["preferred_language"], language)
                     self.assertFalse(public["mailbox_connected"])
+                    self.assertFalse(public["portal_actions_available"])
                     self.assertEqual(year["next_control_he"], "להגשת הבקשה")
                     self.assertEqual(
                         year["next_evidence"][0]["document_he"], "טופס 106"

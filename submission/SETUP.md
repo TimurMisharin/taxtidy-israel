@@ -15,8 +15,12 @@ Hebrew is the default. You can also ask in English, Russian or Arabic. Follow up
 ## What to share
 
 - Use fictional data in hosted trials. For your own case, start with totals and labels like “Employer A”.
-- Before sharing a file or excerpt, remove personal details, including account numbers, signatures, barcodes, hidden text and metadata. Confirm that you’ve done so. The plugin accepts only unencrypted PDFs.
-- Keep original documents, passwords and sign-in codes private. You retrieve records, send messages and file. Verify filing decisions with the Israeli Tax Authority or a qualified professional.
+- Before sharing a file or excerpt in chat, remove personal details, including account numbers, signatures, barcodes, hidden text and metadata. Confirm that you’ve done so. The plugin accepts only unencrypted PDFs.
+- Keep original documents, passwords and sign-in codes out of chat. Verify filing decisions with the Israeli Tax Authority or a qualified professional.
+
+## Optional email and browser access
+
+If your app supports [email search and draft preparation](https://github.com/TimurMisharin/taxtidy-israel/blob/main/README.md#email-and-drafts), specify the mailbox, year and records for a read-only search. Sign in yourself, authorize draft edits separately and approve the exact attachments. You review, sign, transmit and submit the return.
 
 ## Optional local tools
 

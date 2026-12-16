@@ -34,7 +34,17 @@ class DeliveryTests(unittest.TestCase):
         self.assertEqual(plugin, package.DEFAULT_ROOT)
         skill = plugin / package.SKILL_PREFIX
         instructions = (skill / "SKILL.md").read_text()
-        self.assertIn("Do not access mailboxes", instructions)
+        self.assertNotIn("Do not access mailboxes", instructions)
+        self.assertIn("Require explicit permission", instructions)
+        self.assertIn("Stop before signing, transmitting or submitting", instructions)
+        for reference, heading in (
+            ("collection", "Email search"),
+            ("portal-and-routing", "Browser assistance"),
+        ):
+            path = f"references/{reference}.md"
+            anchor = heading.lower().replace(" ", "-")
+            self.assertIn(f"]({path}#{anchor})", instructions)
+            self.assertIn(f"## {heading}\n", (skill / path).read_text())
         self.assertIn("get affirmative confirmation", instructions)
         self.assertIn("Skip case setup, writes and year tables", instructions)
         self.assertIn("Israeli", package.DESCRIPTION)
@@ -43,7 +53,12 @@ class DeliveryTests(unittest.TestCase):
         with temporary() as parent:
             candidate = Path(parent) / "plugin"
             shutil.copytree(plugin, candidate)
-            for target in ("SKILL.md", "references/languages.md"):
+            for target in (
+                "SKILL.md",
+                "references/languages.md",
+                "references/collection.md",
+                "references/portal-and-routing.md",
+            ):
                 path = candidate / package.SKILL_PREFIX / target
                 original = path.read_text()
                 path.write_text(original + "\nAdditional account instructions.\n")

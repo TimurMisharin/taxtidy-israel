@@ -2,7 +2,7 @@
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "taxtidy-israel",
   "version": "0.1.8",
-  "description": "Use for Israeli tax records, טופס 106 and payslips, donations and filing evidence. Use fictional or confirmed redacted inputs. Only supported 2025 cases allow local estimates.",
+  "description": "Use for Israeli tax records, טופס 106, payslips, donations and filing evidence. With permission and host tools, find receipts in email and prepare Tax Authority drafts. Only supported 2025 cases allow local estimates.",
   "extensions": {
     "com.openai": {
       "interface": {

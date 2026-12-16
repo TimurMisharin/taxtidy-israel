@@ -4,7 +4,16 @@ This notice covers the repository catalog and all packaged plugin and skill edit
 
 ## What the skill uses
 
-TaxTidy may use a selected tax year, a general description of the user's situation, and the minimum anonymized or redacted payroll, withholding, donation and other tax figures needed for a requested checklist, reconciliation or illustrative estimate. Before processing a financial excerpt or file, TaxTidy explains what it needs and asks the user to confirm. Case labels should be aliases. Keep government identifiers, payment card data, health records, credentials, complete account numbers, signatures and unredacted originals out of this workflow.
+Start with the tax year, your goal, aliases and the minimum totals needed. Before sharing a financial file or excerpt in chat or using the local tools, remove identifying details and confirm that you did so. Remove signatures, barcodes, hidden text and metadata. Keep original documents, IDs, account and card numbers, health records, passwords and one-time codes out of chat and local cases.
+
+## Optional connected tools
+
+Installing TaxTidy gives it no access to accounts. If your app offers suitable tools and you authorize a specific task, the app may process relevant personal data from messages, attachments or pages you open. Its permissions and data policies still apply.
+
+- **Email** — Name the mailbox, tax year and records to search. Searches are read-only. You decide whether to let TaxTidy inspect matching attachments. A search does not grant permission to upload anything.
+- **Browser** — You sign in to the Israel Tax Authority. You can request a read-only check or authorize edits to a specific draft. The site receives the values entered and the files you approve, and may save them before filing. You handle sensitive identity and payment fields, signatures, transmission and submission.
+
+You can stop assistance at any time or disconnect tools in your app. This does not undo saved edits or uploads. You can always ask for manual steps instead.
 
 ## Who receives information
 

@@ -402,11 +402,11 @@ def build_public(root, output):
     interface = extension["interface"]
     interface.update(metadata["interface"])
     interface["longDescription"] = (
-        "Organize evidence for Israeli taxes, reconcile payroll and Section 46 donations, "
-        "and see which documents or acknowledgments are missing. Start with a tax year and "
-        "goal. Use fictional examples or confirmed redacted inputs. A compatible private local runtime "
-        "can run limited 2025 estimates and review unencrypted PDFs. The user handles any filing.\n\n"
-        + interface["longDescription"]
+        "Review Israeli payroll, donations and filing evidence. With your permission and "
+        "compatible tools, search your email read-only for receipts and fill a Tax Authority "
+        "draft. You sign in, approve attachments and submit the return yourself. Redact "
+        "files shared in chat. Local tools can review unencrypted PDFs and estimate "
+        "a limited set of 2025 cases.\n\n" + interface["longDescription"]
     )
     extension["review"] = metadata["review"]
     extension["publication"] = metadata["publication"]

@@ -1,6 +1,6 @@
 # Install TaxTidy Israel
 
-[ChatGPT](#chatgpt) · [Codex](#codex) · [Other apps](#other-apps) · [Local tool](#install-the-local-cli)
+[ChatGPT](#chatgpt) · [Codex](#codex) · [Email and browser](#optional-email-and-browser-access) · [Other apps](#other-apps) · [Local tool](#install-the-local-cli)
 
 **Before installation or activation, read the [bilingual legal notice](taxtidy-israel/LICENSE-NOTICE.md).** TaxTidy is a general-purpose aid provided as is. It does not replace tax, legal, financial, accounting, or other professional advice. Keep the [license](LICENSE) and [third-party notices](THIRD_PARTY_NOTICES.md) with redistributed copies.
 
@@ -27,7 +27,17 @@ Look for an explanation of which acknowledgment matches the return, year and ver
 
 **No Add ZIP file?** Check [OpenAI’s upload options](https://help.openai.com/en/articles/20001256-plugins-in-chatgpt). In a managed workspace, ask your administrator to [import the GitHub marketplace](https://learn.chatgpt.com/docs/enterprise/plugin-management) from `https://github.com/TimurMisharin/taxtidy-israel`. You can still try the example in a normal chat for general guidance without installing TaxTidy.
 
-**Privacy.** Use fictional data for hosted trials. Otherwise, start with totals, remove personal details and confirm redaction before file review. You handle account access, messages and filing. [What to remove](PRIVACY.md)
+**Privacy.** Use fictional data for trials. Confirm redaction before sharing files in chat. Keep passwords, codes and personal identifiers private. [What to remove](PRIVACY.md)
+
+## Optional email and browser access
+
+TaxTidy uses tools your app already provides. Installing the plugin grants no account access. If your app blocks a step, ask for instructions and do it yourself.
+
+1. Connect the mailbox you want to search. In ChatGPT, see [connected apps](https://help.openai.com/en/articles/20001494-connecting-and-managing-app-accounts-in-chatgpt). Specify the tax year and document type. Search is read-only. Say whether TaxTidy may inspect matching attachments.
+2. For help with a return, sign in to the [Israel Tax Authority](https://secapp.taxes.gov.il/taxes-login/login/general) yourself in a supported interactive browser. Open the correct draft. Ask TaxTidy to fill verified fields and approve the exact files before upload. The site may save changes as you go.
+3. Review the totals, warnings and attachments. **You sign, transmit and submit the return yourself.** Keep the official acknowledgment.
+
+[Copy the example requests](README.md#email-and-drafts)
 
 ## Codex
 
