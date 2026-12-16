@@ -1,15 +1,21 @@
-# Local workflow and verification scope
+# What TaxTidy can check
 
-Use [setup](SETUP.md) for dependencies and [the synthetic walkthrough](DEMO.md) for an example. The [repository verification record](https://github.com/TimurMisharin/taxtidy-israel/blob/main/VERIFICATION.md) lists build checks, installed-artifact observations and per-host pilot results.
+## Can I get an estimate?
 
-## Estimates and filing evidence
+The local calculator covers a small set of **2025** cases. You can still use the document checklists for other years.
 
-The calculator covers supported 2025 cases with verified residency and reviewed wages, explicit credits and deductions, eligible Section 46 donations, narrow domestic securities transactions and certified reserve payments. Material unsupported facts or unresolved conflicts block a complete estimate. A previous official simulator wage-only trial displayed ILS 6,901 against ILS 6,901.20 in the exact-decimal oracle. Statutory rounding and filing readiness require independent review.
+The calculator requires a complete set of reviewed records for an unmarried adult male under 60 who lived in Israel all year as a tax resident. Pension or insurance contributions, extra deductions, foreign income and other unsupported facts rule out a full estimate.
 
-A joint return can use a separate tax calculation where eligible. Separate submissions require verification for the year, form and family file. Review recorded evidence of an applicable Form 4430 election and existing returns or assessment before recommending a route. Filing status depends on a matched official acknowledgment for the filing version.
+It can account for wages, eligible Section 46 donations, certain domestic share transactions and documented reserve payments. Missing or conflicting evidence can block the estimate. [Full coverage rules](https://github.com/TimurMisharin/taxtidy-israel/blob/main/taxtidy-israel/skills/taxtidy-israel/references/tax-rules.md#exact-supported-profile)
 
-## PDF and OCR
+**Check the figures before you rely on them.** TaxTidy estimates in exact decimals. A wage-only test produced ILS 6,901.20 in tax, while the official simulator displayed ILS 6,901. Confirm rounding and filing requirements separately.
 
-The CLI preserves the original, validates a working copy and records manual review. OCR is a transcription aid. In a retained Hebrew scan trial it read 2005 where the document showed 2025. Review the rendered pages, including numeric signs and blank cells. Signature presence can be recorded. Production signature trust, recipient acceptance and live account or filing actions require separate verification.
+## How do I know whether I filed?
 
-The plugin and skill ZIPs contain source, rule data, templates and documentation. The separate local CLI tarball carries its own Python interpreter and PDF dependencies. OCR requires an external executable and models. Keep case data outside the package, enclosing source checkout and active workspace. See the [license](LICENSE) and [third-party notices](THIRD_PARTY_NOTICES.md).
+Check the official acknowledgment for the exact taxpayer, year, form and version. An uploaded attachment or draft alone cannot establish filing. For spouses, a separate tax calculation within a joint return differs from filing two returns. Check the family file, existing returns, any applicable Form 4430 election and the instructions for that year with the assessing office.
+
+## Can I trust a scanned PDF?
+
+Compare every important field with the original. One Hebrew scan read 2005 where the page showed 2025. TaxTidy keeps the original and checks the working copy. It detects signatures without verifying their authenticity or whether a recipient will accept the copy. Scans require separate OCR software.
+
+[Setup](SETUP.md) · [Fictional example](DEMO.md) · [Test results](https://github.com/TimurMisharin/taxtidy-israel/blob/main/VERIFICATION.md) · [License](LICENSE) · [Third-party notices](THIRD_PARTY_NOTICES.md)

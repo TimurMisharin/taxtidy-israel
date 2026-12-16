@@ -1,54 +1,67 @@
-# TaxTidy Israel setup
+# Start with TaxTidy Israel
 
-**Before installation or activation, read the [bilingual legal notice](LICENSE-NOTICE.md).** TaxTidy is a general-purpose aid provided as is. It does not replace tax, legal, financial, accounting, or other professional advice. See the [AGPL-3.0-only license](LICENSE) and [third-party notices](THIRD_PARTY_NOTICES.md).
+**Before installation or activation, read the [bilingual legal notice](LICENSE-NOTICE.md).** TaxTidy is a general-purpose aid provided as is. It does not replace tax, legal, financial, accounting, or other professional advice.
 
 ## Start in chat
 
-Install the plugin or skill for your host, open a new conversation and give it a tax year and a goal. Use fictional data for hosted pilots. For other cases start with aliases and totals. Confirm redaction before any file or excerpt is read. You retrieve records, access accounts, send messages and file. [Privacy notice](https://github.com/TimurMisharin/taxtidy-israel/blob/main/PRIVACY.md) Hebrew is the default. Ask for English, Russian or Arabic to keep the official Hebrew form names alongside your preferred language. [Host installation guide](https://github.com/TimurMisharin/taxtidy-israel/blob/main/INSTALLATION.md)
+[Install TaxTidy](https://github.com/TimurMisharin/taxtidy-israel/blob/main/INSTALLATION.md), open a new chat, select **TaxTidy Israel** and paste this example. You can stop here if you only need a checklist.
 
-> Help me prepare a checklist for a fictional 2025 refund claim with two employers. Answer in English. Which figures do I need from each טופס 106?
+```text
+In a fictional 2025 case, I worked for two employers in Israel.
+Which documents do I need from each one? Answer in English
+and include the Hebrew names of the forms.
+```
+
+TaxTidy defaults to Hebrew. You can also ask in English, Russian or Arabic.
+
+**Keep your records private.** Use fictional data for hosted trials. For your own case, start with totals and labels like “Employer A”. Confirm that you removed personal details before sharing a file or excerpt. You handle account access, messages and filing. [Privacy notice](https://github.com/TimurMisharin/taxtidy-israel/blob/main/PRIVACY.md)
 
 ## Install the local CLI
 
-These optional instructions are for the taxpayer running commands on their own computer. Installing a skill does not install a CLI or grant account access.
-
-Use a release that lists a CLI tarball and checksum for your executor. Apple Silicon macOS uses `macos-arm64` and x86-64 Linux uses `linux-x86_64`. Verify the checksum, extract the full directory and add it to PATH. The launcher uses its own Python 3.15.2 and PDF libraries. Only maintainers building that archive need uv. [Download and verify](https://github.com/TimurMisharin/taxtidy-israel/blob/main/INSTALLATION.md#install-the-local-cli)
+For PDF review, saved cases or a supported 2025 estimate, [download and verify the command-line tool](https://github.com/TimurMisharin/taxtidy-israel/blob/main/INSTALLATION.md#install-the-local-cli) for Apple Silicon Mac or x86-64 Linux. The separate download includes Python and the PDF libraries. If you're [running from source](#running-from-source), use those instructions first.
 
 ## Your first local case
 
-Use single-user POSIX storage outside your checkout, installed plugin and active workspace. Pick a private parent under your home directory and use an alias for the taxpayer. In a private shell, the following creates a fresh practice folder every time. Keep the printed case path for your next session.
+Use a private home folder outside the plugin, project and active workspace. In the terminal where `taxtidy --help` works, paste this block.
 
 ```sh
 umask 077
-practice=$(mktemp -d "$HOME/taxtidy-practice.XXXXXXXX")
-case_root="$(cd "$practice" && pwd -P)/case"
-taxtidy init --case-root "$case_root" --taxpayer-id fictional-taxpayer --years 2025 --language en --synthetic
-taxtidy summary --case-root "$case_root"
-printf '%s\n' "$case_root"
+practice=$(mktemp -d "$HOME/taxtidy-practice.XXXXXXXX") &&
+case_root="$(cd "$practice" && pwd -P)/case" &&
+taxtidy init --case-root "$case_root" --taxpayer-id fictional-taxpayer --years 2025 --language en --synthetic &&
+taxtidy summary --case-root "$case_root" &&
+printf 'Saved case: %s\n' "$case_root"
 ```
 
-`init` returns a case ID and revision. The summary lists 2025, with no current estimate or verified filing. The CLI requires a new directory for `init`. To reopen this case in another shell, set `case_root` to the saved path first.
+An empty case has no estimate or proof of filing. Save the path on the last line. **Keep this terminal open** for the [fictional refund example](DEMO.md).
+
+To reopen the case, use `resume`. In a new terminal, first set `case_root` to the saved path.
 
 ```sh
-taxtidy resume --case-root "$case_root" --language ru
+taxtidy resume --case-root "$case_root"
 ```
-
-To work through a completed estimate, import fictional reviewed evidence from the [worked example](DEMO.md). For your own evidence, use the [case format and input template](skills/taxtidy-israel/references/case-format.md).
 
 ## Inspect a PDF
 
-Place an authorized fictional, text-based PDF at `$practice/sample.pdf` and use the case above. The command prints JSON. Check the document status, compare the original and working copy, and verify the year, amounts, signs and blank fields. Use `review-document` to record the actual review. Monetary evidence has its own import step. [PDF review and input format](skills/taxtidy-israel/references/pdf-workflow.md)
+Save a fictional text PDF as `sample.pdf` in the practice folder, beside the `case` folder. Run this in the same terminal.
 
 ```sh
 taxtidy pdf --case-root "$case_root" --input "$practice/sample.pdf" \
   --owner fictional-taxpayer --tax-year 2025 --purpose annual-employer-certificate --authorized
 ```
 
-Every plugin, skill and source install rejects encrypted PDFs. Only the separate CLI tarball supports an authorized protected PDF through a concealed terminal prompt on your computer. Keep passwords out of chat, command arguments and case files.
+Check the year, amounts, minus signs and blank fields against the original. [Record the review](skills/taxtidy-israel/references/pdf-workflow.md) before you [import any figures](skills/taxtidy-israel/references/case-format.md).
+
+Plugins, skills and source installs reject encrypted PDFs. Only the separate CLI bundle accepts a known password at a concealed terminal prompt. Keep passwords out of chat, commands and case files.
 
 ## OCR for scanned documents
 
-For scans, separately provide Tesseract 5.5.4 and the official `heb`, `eng`, `osd` models. Pass absolute paths using `--tesseract` and `--tessdata-dir`. The tested models are from [tessdata_fast revision 87416418657359cb625c412a48b6e1d6d41c29bd](https://github.com/tesseract-ocr/tessdata_fast/tree/87416418657359cb625c412a48b6e1d6d41c29bd), with its Apache-2.0 LICENSE. Models are excluded from the archive. Compare the downloaded files with these hashes before use.
+For scans, install Tesseract and the `heb`, `eng` and `osd` language files separately. The tested setup used Tesseract 5.5.4 with the [official models](https://github.com/tesseract-ocr/tessdata_fast/tree/87416418657359cb625c412a48b6e1d6d41c29bd).
+
+<details>
+<summary>Verify the files and run OCR</summary>
+
+Check each download against the SHA-256 value below. The models use the Apache 2.0 license.
 
 | File | SHA-256 |
 |---|---|
@@ -57,7 +70,7 @@ For scans, separately provide Tesseract 5.5.4 and the official `heb`, `eng`, `os
 | osd.traineddata | 9cf5d576fcc47564f11265841e5ca839001e7e6f38ff7f7aacf46d15a96b00ff |
 | LICENSE | cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30 |
 
-Add both options to the PDF command for scanned pages. Replace the paths with the installed executable and the directory containing the three verified model files.
+Save a fictional scan as `scan.pdf` beside the `case` folder. Replace the two paths on the last line with the full path to Tesseract and the folder containing the models.
 
 ```sh
 taxtidy pdf --case-root "$case_root" --input "$practice/scan.pdf" \
@@ -65,20 +78,29 @@ taxtidy pdf --case-root "$case_root" --input "$practice/scan.pdf" \
   --tesseract /absolute/path/to/tesseract --tessdata-dir /absolute/path/to/tessdata
 ```
 
+Compare the text with the scan before using any figures.
+
+</details>
+
 ## Running from source
 
-For a source installation, prepare an isolated Python 3.15.2 or 3.12.14 environment. From the bundled `skills/taxtidy-israel` directory, run the commands below using that environment. For the unencrypted examples above, substitute `python3 scripts/taxtidy.py` for `taxtidy`. [Pinned requirements](skills/taxtidy-israel/requirements.txt)
+Skip this section if you downloaded the CLI. From the bundled `skills/taxtidy-israel` directory, activate a dedicated Python 3.15.2 or 3.12.14 environment and install the [pinned dependencies](skills/taxtidy-israel/requirements.txt).
 
 ```sh
 python3 -m pip install -r requirements.txt
-python3 scripts/taxtidy.py --help
+taxtidy_source="$PWD/scripts/taxtidy.py"
+taxtidy() { python3 "$taxtidy_source" "$@"; }
+taxtidy --help
 ```
+
+This defines `taxtidy` for the current terminal only. Continue with [your first local case](#your-first-local-case).
 
 ## If a command stops
 
-| Symptom | What to check |
+| Problem | Try this |
 | --- | --- |
-| Shell cannot find `taxtidy` | Run the launcher by its full path. Add the extracted directory to the PATH of the shell or agent actually running the command. |
-| Case path or permissions rejected | Use the resolved absolute path outside the workspace, with a user-owned case directory at mode 0700. For an existing case, use `resume`. |
-| No current estimate | Read the blockers, reconcile conflicting or incomplete evidence, then recalculate a supported 2025 case. |
-| OCR fails or misreads a number | Check the executable and model paths. Compare the page visually before recording any figure. |
+| Command not found | Add the extracted CLI folder to `PATH` in this terminal. |
+| Path rejected | Use a private folder you own outside the workspace. The case folder needs mode `0700`. |
+| No estimate | Check the reasons in the summary. Only supported 2025 cases can produce an estimate. |
+
+[AGPL-3.0-only license](LICENSE) · [Third-party notices](THIRD_PARTY_NOTICES.md)
