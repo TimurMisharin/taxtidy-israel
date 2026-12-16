@@ -118,6 +118,8 @@ Stable blocking reasons include `unsupported_tax_year`, `missing_coverage_profil
 
 ## Workflow CLI and publication
 
+`mailbox_connected: false` and `portal_actions_available: false` describe the offline CLI only. Check the host's tools separately. Neither `authorized_search_scope` nor a participant's `authorized` flag grants live account access.
+
 ```sh
 python3 scripts/taxtidy.py record-event --case-root /absolute/private/new-case --input /absolute/private/reviewed-event.json
 python3 scripts/taxtidy.py summary --case-root /absolute/private/new-case --as-of 2026-11-19

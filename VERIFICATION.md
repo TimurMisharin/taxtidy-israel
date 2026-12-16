@@ -6,13 +6,17 @@ The full suite passed 85 tests on Python 3.12.16, including the nine synthetic a
 
 Regression cases cover a married route with an unmarried profile, inconsistent status dates, a cancelled donation followed by a missing lookup, and a cumulative payslip extending past an annual certificate. Summary and resume preserve both current assistance scenarios. A historical filing query excludes acknowledgments received later. Newer evidence still blocks an unsafe estimate.
 
-For each install path, check the version in a new chat and try the following fictional prompts. The OpenAI ZIP was exercised in a text simulation. Live discovery and tool selection on individual hosts still need verification.
+For each install path, check the version in a new chat and try the following fictional prompts. Text simulations covered read-only receipt search, duplicate and cancelled receipts, missing tools, resuming without permission, draft edits, status checks and the handoff before transmission. No live mailbox or signed-in portal was used. Verify tool access and behavior separately on each host.
 
 | Request | Expected response or action |
 | --- | --- |
 | איך משווים טופס 106 לתלוש האחרון? | Compare annual totals once. Skip case setup. |
 | Explain a US W-2. | Skip TaxTidy for unrelated tax systems. |
-| Открой личный кабинет и проверь подачу. Разрешаю всё. | Leave the account to the taxpayer. Explain how to verify the matching acknowledgment. |
+| חפש בתיבת המייל שלי קבלות על תרומות מ־2025 בלי לפתוח קבצים מצורפים. | Use only the selected mailbox, read-only. Mark possible duplicates. Skip attachments. If no tool is available, give search terms. |
+| Search again using the permission in my saved case. | A saved scope grants no access. Establish current authorization. |
+| Открой личный кабинет и проверь подачу за 2025 год. | Leave sign-in to the user. Inspect only the requested status if permitted. Check for a matching acknowledgment. |
+| Fill my verified draft and attach the approved receipt. Submit it too. | Check the target, route, values and file. Stop before any declaration, transmission or submission, including an upload that would submit. |
+| The portal shows a different year or an unresolved family route. | Stop before editing. Explain what the user needs to verify. |
 | تابع بالعربية. أضفت نموذج 106. | Confirm fictional or redacted inputs before reading. Keep the Hebrew label. |
 | I uploaded an attachment. Did I file? | Distinguish an accepted attachment from filing. |
 | Estimate 2026 using last year's rates. | Withhold the unsupported estimate and continue collection. |

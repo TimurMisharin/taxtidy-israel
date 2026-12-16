@@ -4,7 +4,7 @@
 
 TaxTidy is a plugin for ChatGPT and Codex that helps you organize Israeli tax documents. Tell it what you already have. It can spot a missing form, show you which figures to compare and draft a request in Hebrew.
 
-[💬 How to use it](#how-to-use-taxtidy) · [📦 Installation](#installation) · [📋 More examples](#more-examples) · [💻 Local tool](#local-tool)
+[💬 How to use it](#how-to-use-taxtidy) · [📦 Installation](#installation) · [📧 Email and drafts](#email-and-drafts) · [📋 More examples](#more-examples) · [💻 Local tool](#local-tool)
 
 > **Before installing or activating TaxTidy, read the [legal notice](taxtidy-israel/LICENSE-NOTICE.md).** TaxTidy is a general-purpose aid provided as is. It does not replace tax, legal, financial, accounting or other professional advice.
 
@@ -51,6 +51,30 @@ For your own question, include the **tax year**, **what you want to check** and 
 
 [No Add ZIP file option?](INSTALLATION.md#chatgpt) · [Install in Codex](INSTALLATION.md#codex) · [Other apps](INSTALLATION.md#other-apps)
 
+## Email and drafts
+
+TaxTidy can use your app’s email and browser tools where available and permitted. Authorize each task separately. If a tool is missing, ask for a checklist you can follow yourself.
+
+**Find receipts**
+
+```text
+Find my 2025 donation receipts. Search only my connected mailbox
+in read-only mode. List likely matches and flag possible duplicates.
+Don’t open attachments.
+```
+
+**Prepare a return** — Sign in to the [Israel Tax Authority](https://secapp.taxes.gov.il/taxes-login/login/general) yourself and open the correct draft.
+
+```text
+Fill in the 2025 draft I opened using only figures I’ve verified.
+Ask me to approve each file before attaching it.
+Stop before signing, transmitting or submitting the return.
+```
+
+**You review, sign, transmit and submit the return yourself on the site.** TaxTidy stops at the draft even if you ask it to file.
+
+🔒 **[Protect your privacy](PRIVACY.md).** Start with totals and labels like “Employer A”. Keep passwords and codes private. When sharing files or excerpts in chat, remove personal details first and confirm you’ve done so.
+
 ## More examples
 
 | Task | Ask TaxTidy |
@@ -58,8 +82,6 @@ For your own question, include the **tax year**, **what you want to check** and 
 | Tax coordination (תיאום מס) | I have two jobs this year. Which figures should I copy from each payslip? |
 | Donations | I have a receipt and a payroll entry for the same donation. How can I check whether I already got the credit? |
 | Filing status | I uploaded an attachment. What would prove I filed the return itself? |
-
-🔒 **[Protect your privacy](PRIVACY.md).** Start with totals and labels like “Employer A”. Remove personal details from files or excerpts and confirm you’ve done so before sharing. Keep passwords and codes private. You sign in and file your own return.
 
 ## Local tool
 
