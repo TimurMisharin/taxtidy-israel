@@ -4,6 +4,8 @@
 
 ## 🧭 Choose what to install
 
+The repository catalog and all four plugin or skill ZIPs use the same instructions and calculation rules. The taxpayer handles account access, messages and filing. Use fictional examples in hosted pilots. Otherwise confirm redaction before a financial file is read. Only the separate CLI tarball can open an encrypted PDF in your terminal.
+
 For a checklist or a conversation, install a plugin or skill in your agent. For shell commands on a private machine, install the separate CLI tarball. You can use the CLI by itself or alongside a local agent with permission to run it. A hosted chat cannot discover software on your laptop merely because you installed the plugin.
 
 ![The plugin suggests employer forms and donation receipts. The private CLI shows the fictional case’s 5,448.80 ILS estimate and filing_ready set to false.](assets/chat-and-cli.png)
@@ -33,7 +35,7 @@ Check the asset list for the version you want. If its CLI tarball is absent, use
 Save the archive and checksum side by side. In that directory, set `archive` to the exact downloaded filename. The following example uses the macOS naming convention. On Linux, use the Linux filename and replace `shasum -a 256 -c` with `sha256sum -c`. Extraction runs only after checksum verification succeeds and only for a fresh installation directory.
 
 ```sh
-archive='taxtidy-0.1.7-macos-arm64.tar.gz'  # use the filename from your release
+archive='taxtidy-0.1.8-macos-arm64.tar.gz'  # use the filename from your release
 bundle_dir="$HOME/.local/opt/${archive%.tar.gz}"
 mkdir -p "$HOME/.local/opt" &&
   test ! -e "$bundle_dir" &&
@@ -83,6 +85,10 @@ Use fictional inputs in every hosted pilot. Later use requires affirmative redac
 Start a new session with a synthetic tax year and goal. Ask the host to use TaxTidy, read its bundled routing reference, and explain what facts a fictional married taxpayer would need to verify before considering separate submissions. Continue in Russian or English and ask it to preserve the Hebrew form and portal labels. If it cannot browse, it should identify the official year-specific publication the taxpayer needs.
 
 ## Upgrade, rollback and support
+
+Check the installed version in a fresh conversation. Ask “Using TaxTidy, report the version in the installed skill heading and whether you can access my mailbox.” Version 0.1.8 identifies itself in the heading and leaves account access to you. An older or missing version needs a check against the installed package. A GitHub update cannot refresh a previously imported copy by itself.
+
+For a manual upgrade, replace the entire installed folder with a clean extraction. Enable one installation at a time. Match the CLI and plugin versions and check the same fictional example before resuming a saved case.
 
 1. For the local CLI, extract the new verified bundle beside the previous one. Switch PATH to the version you intend to test and run `command -v taxtidy` to confirm the selection. Keep private cases outside both installations. For an agent package, verify the new ZIP and keep the previous verified artifact and checksum. Record the installed route and tested version.
 2. Copy an existing synthetic schema-v1 case to a private test location, retaining restrictive permissions and all related files. Preserve the original case.

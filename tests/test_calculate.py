@@ -24,6 +24,7 @@ from tests.support import (
     wage,
     wage_resolution,
 )
+from tests.test_workflow import record, selected_year, spouse_route, view
 
 # Test support installs the local scripts path before this module is loaded.
 calculate = importlib.import_module("calculate")
@@ -129,6 +130,145 @@ class CalculateTests(unittest.TestCase):
                     ).returncode,
                     0,
                 )
+
+    def assert_estimate_blocked(self, root, reason):
+        for action in ("summary", "resume"):
+            result = view(root, action)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            public = json.loads(result.stdout)
+            self.assertEqual(json.loads((root / "summary.md").read_text()), public)
+            for rows in (public["years"], public["year_table"]):
+                year = next(y for y in rows if y["tax_year"] == 2025)
+                self.assertIn(reason, year["reasons"])
+                self.assertIsNone(year["estimate"])
+                self.assertFalse(year["scenarios"])
+        with self.assertRaisesRegex(case.CaseError, reason):
+            case.calculate_case(root, 2025)
+        self.assertNotIn('"balance"', (root / "summary.md").read_text())
+
+    def test_married_route_blocks_unmarried_estimate(self):
+        with temporary() as parent:
+            root, _ = annual_baseline(parent)
+            case.calculate_case(root, 2025)
+            event = spouse_route("joint")
+            self.assertFalse(event["details"]["checks"]["family_change"])
+            self.assertEqual(record(root, reviewed_copy(event)).returncode, 0)
+            state = case.load(root)
+            self.assertEqual(state["results"][-1]["status"], "stale")
+            reason = "unsupported_or_incomplete_route_facts"
+            self.assert_estimate_blocked(root, reason)
+
+            # Pre-family_route checkpoints can also contain a spouse review.
+            del event["details"]["family_route"]
+            del event["details"]["rules_source"]["form"]
+            state["routes"] = [reviewed_copy(event)]
+            with self.assertRaisesRegex(case.CaseError, reason):
+                case.calculation_inputs(state, 2025)
+
+    def test_unverified_route_cannot_hide_a_family_change(self):
+        with temporary() as parent:
+            _, state = annual_baseline(parent)
+            for status, effective in (
+                ("divorced", "2025-11-01"),
+                ("widowed", None),
+                ("never_married", "2024-11-01"),
+            ):
+                event = spouse_route(
+                    "individual", marital_status=status, effective_date=effective
+                )
+                details = event["details"]
+                details["route_status"] = "unresolved"
+                details["spouse"] = dict.fromkeys(details["spouse"], "not_applicable")
+                state["routes"] = [reviewed_copy(event)]
+                with (
+                    self.subTest(status=status),
+                    self.assertRaisesRegex(
+                        case.CaseError, "unsupported_or_incomplete_route_facts"
+                    ),
+                ):
+                    case.calculation_inputs(state, 2025)
+
+    def test_donation_registry_conflicts_block_current_and_new_estimates(self):
+        receipt = fixture()["phase2"]["donations"][0]
+
+        def check(status, date, issuer=receipt["issuer"], **updates):
+            event = reviewed_copy(
+                fixture()["phase3"]["draft"],
+                kind="donation_registry",
+                form="donations",
+                draft_version="registry",
+                event_date=date,
+                observed_at=date,
+                **updates,
+                details={
+                    "issuer": issuer,
+                    "receipt_id": receipt["business_reference"],
+                    "status": status,
+                },
+            )
+            event["review"]["fields_checked"].append("registry_entry")
+            self.assertEqual(record(root, event).returncode, 0)
+
+        with temporary() as parent:
+            root, state = annual_baseline(parent)
+            case.import_evidence(root, batch(state, [receipt]))
+            original = case.calculate_case(root, 2025)["estimate"]
+            check("missing", "2026-11-14")
+            check("cancelled", "2026-11-14", "different-issuer")
+            self.assertEqual(
+                selected_year(json.loads(view(root).stdout))["estimate"], original
+            )
+            check("cancelled", "2026-11-15")
+            self.assertEqual(case.load(root)["results"][-1]["status"], "stale")
+            self.assert_estimate_blocked(root, "unverified_donation_eligibility")
+            cancelled = next(
+                e for e in case.load(root)["events"] if e["observed_at"] == "2026-11-15"
+            )
+            check("missing", "2026-11-16", supersedes=[case.digest(cancelled)])
+            self.assert_estimate_blocked(root, "unverified_donation_eligibility")
+            for status, date in (
+                ("associated", "2026-11-15"),  # Same-day conflict.
+                ("wrong_taxpayer", "2026-11-17"),
+                ("missing", "2026-11-18"),  # No evidence of correction.
+            ):
+                check(status, date)
+                with self.assertRaisesRegex(
+                    case.CaseError, "unverified_donation_eligibility"
+                ):
+                    case.calculate_case(root, 2025)
+            check("associated", "2026-11-19")
+            self.assertIsNone(selected_year(json.loads(view(root).stdout))["estimate"])
+            self.assertEqual(case.calculate_case(root, 2025)["estimate"], original)
+
+    def test_cumulative_slip_extending_beyond_form_106_blocks_estimate(self):
+        with temporary() as parent:
+            root = Path(parent) / "case"
+            state = case.initialize(root, "fictional-taxpayer", [2025], synthetic=True)
+            certificate = wage(
+                "form_106", "2025-01-01", "2025-06-30", "60000", "6000", "half"
+            )
+            slip = wage(
+                "payslip_ytd", "2025-01-01", "2025-12-31", "120000", "12000", "full"
+            )
+            incoming = batch(state, [certificate])
+            incoming["eligibility"] = [fixture()["phase2"]["profile"]]
+            case.import_evidence(root, incoming)
+            case.calculate_case(root, 2025)
+            state = case.import_evidence(root, batch(case.load(root), [slip]))
+            self.assertEqual([c["field"] for c in state["conflicts"]], ["period_end"])
+            self.assertIsNone(case.wage_summary(state)[0]["wage_base"])
+            self.assertEqual(state["results"][-1]["status"], "stale")
+            self.assert_estimate_blocked(root, "unresolved_income_conflict")
+
+            # Reopen the same evidence as stored before cumulative coverage was checked.
+            state["conflicts"] = []
+            state["economic_items"][0]["calculation_completeness"] = "provisional"
+            with case.locked(root) as fd:
+                case.atomic_text(fd, "checkpoint.json", case.canonical(state).decode())
+            self.assert_estimate_blocked(root, "unresolved_income_conflict")
+            state["economic_items"][0]["amount"]["amount"] = "1"
+            with self.assertRaisesRegex(case.CaseError, "derived_state_mismatch"):
+                case.validate(state)
 
     def test_freshness_metadata_fail_closed(self):
         for variant in (

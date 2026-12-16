@@ -31,6 +31,13 @@ def copy_release_file(source, destination):
     shutil.copy2(source, destination)
 
 
+def stage_scripts(scripts):
+    scripts.mkdir(parents=True)
+    for filename in ("taxtidy.py", "case.py", "calculate.py", "pdf_tools.py"):
+        copy_release_file(PLUGIN / SKILL / "scripts" / filename, scripts / filename)
+    copy_release_file(ROOT / "tools/cli/cli_password.py", scripts / "cli_password.py")
+
+
 def build(output):
     system, arch = platform.system(), platform.machine()
     targets = {("Darwin", "arm64"): "macos-arm64", ("Linux", "x86_64"): "linux-x86_64"}
@@ -105,16 +112,7 @@ def build(output):
         ):
             copy_release_file(PLUGIN / filename, bundle / filename)
         skill = bundle / SKILL
-        scripts = skill / "scripts"
-        scripts.mkdir(parents=True)
-        for filename in (
-            "taxtidy.py",
-            "case.py",
-            "calculate.py",
-            "pdf_tools.py",
-            "pdf_password.py",
-        ):
-            copy_release_file(PLUGIN / SKILL / "scripts" / filename, scripts / filename)
+        stage_scripts(skill / "scripts")
         rules = skill / "assets/rules"
         rules.mkdir(parents=True)
         for filename in ("2025.json", "services.json"):

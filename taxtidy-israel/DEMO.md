@@ -31,7 +31,7 @@ The saved case retains the evidence and current estimate. The command above upda
 
 ## Recorded demonstration
 
-On 20 November 2026 a longer run also exercised protected PDF review and attachment history. All people and records were fictional.
+On 20 November 2026 a longer run also exercised protected PDF review and attachment history. Protected PDF handling now belongs exclusively to the separate CLI tarball. All people and records were fictional.
 
 ## Inputs and actual result
 
@@ -57,7 +57,7 @@ All calls also supplied the explicit private case root and appropriate reviewed 
 
 **User:** אני רוצה לבדוק החזר מס לשנת 2025. יש לי שני מעסיקים ותרומה.
 
-**Assistant:** אפשר להעלות את המסמכים הקיימים או לאסוף אותם ידנית. נצטרך טופס 106 מכל מעסיק כדי לאמת את השכר השנתי ואת המס שנוכה, וקבלה לתרומה כדי לבדוק זכאות לזיכוי. נברר גם את שאר ההכנסות והזכאויות לפני חישוב מלא.
+**Assistant:** אספו את המסמכים באופן פרטי. אפשר להתחיל בסכומים בלבד. לפני עיון בקובץ יש להסיר פרטים מזהים ולאשר שהוסרו. נצטרך טופס 106 מכל מעסיק כדי לאמת את השכר השנתי ואת המס שנוכה, וקבלה לתרומה כדי לבדוק זכאות לזיכוי. נברר גם את שאר ההכנסות והזכאויות לפני חישוב מלא.
 
 **After the verified fictional calculation:** לפי הנתונים הסינתטיים שנבדקו, אומדן ההחזר לשנת 2025 הוא 5,448.80 ש״ח. נשמרה טיוטה; לא הוגש דוח. אפשר להשלים כעת בדיקת מסמכים והתאמה למסלול ההגשה. ״להגשת הבקשה״ היא כניסה לשירות הציבורי, לא הוראה לשלוח לפני השלמת הבדיקות.
 
@@ -73,5 +73,5 @@ These replies render the actual CLI state; the separate independent forward-test
 
 ## Synthetic spouse routing examples
 
-- For fictional spouses already married before 2025, an official form showing a separate-return checkbox leaves a proposed separate submission unresolved. If the year-specific route review verifies a joint Form 1301 and eligibility for separate tax calculation, record `submission: joint` and `separate_calculation: true`. If the review instead verifies two coordinated submissions for the same family file, record `submission: separate` and explain the possible joint processing.
+- For fictional spouses already married before 2025, an official form showing a separate-return checkbox leaves a proposed separate submission unresolved. If the year-specific route review verifies a joint Form 1301 and eligibility for separate tax calculation, record `submission: joint` and `separate_calculation: true`. If the review verifies two coordinated submissions for the same family file, record `submission: separate` and explain the possible joint processing.
 - For fictional spouses who married in 2025, a signed Form 4430 leaves the proposed separate route unresolved until the Authority's 2025 election and the form/channel are verified. Their 2026 route requires its own review. If the registered spouse has already filed and the office directs joint reporting, preserve the acknowledged return and use the correction route. Receiving the correction attachment, accepting the correction and issuing a revised assessment each require their own evidence.
