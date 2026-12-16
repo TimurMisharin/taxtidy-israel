@@ -6,14 +6,17 @@
 
 ## ChatGPT
 
-**Already installed?** Open a new chat, type `@` and choose **TaxTidy Israel**. [Try the example](README.md#try-it).
+**Already installed?** Open a new chat, type `@` and choose **TaxTidy Israel**. [Try the example](README.md#how-to-use-taxtidy).
 
-If you have a ready-made TaxTidy plugin ZIP for **0.1.8 or later**, upload it in step 3. If you have the whole project, extract it first.
+**Choose one way to get the plugin ZIP**
 
-1. [Download the project ZIP](https://github.com/TimurMisharin/taxtidy-israel/archive/refs/heads/main.zip) and extract it. Open `taxtidy-israel-main`.
-2. Right-click the **taxtidy-israel** folder inside. On [Mac](https://support.apple.com/guide/mac-help/zip-and-unzip-files-and-folders-on-mac-mchlp2528/mac), choose **Compress**. On [Windows](https://support.microsoft.com/en-gb/windows/experience/storage-filemanagement/zip-and-unzip-files), choose **Compress to ZIP** or **Send to → Compressed (zipped) folder**.
-3. In [ChatGPT on the web](https://chatgpt.com/plugins), choose **Plugins → Add ZIP file**. Upload the plugin ZIP you downloaded or the new **taxtidy-israel.zip**. The larger `taxtidy-israel-main.zip` contains the whole project.
-4. Open a new chat, type `@`, choose **TaxTidy Israel** and paste this question.
+- **From a release** — Open [GitHub Releases](https://github.com/TimurMisharin/taxtidy-israel/releases). Under **Assets** for version **0.1.8 or later**, download the file ending in `-openai.zip`. Keep it zipped.
+- **If that ZIP isn’t available yet** — [Download the project](https://github.com/TimurMisharin/taxtidy-israel/archive/refs/heads/main.zip) and extract it. Open `taxtidy-israel-main`. Right-click the **taxtidy-israel** folder inside. On [Mac](https://support.apple.com/guide/mac-help/zip-and-unzip-files-and-folders-on-mac-mchlp2528/mac), choose **Compress**. On [Windows](https://support.microsoft.com/en-gb/windows/experience/storage-filemanagement/zip-and-unzip-files), choose **Compress to ZIP** or **Send to → Compressed (zipped) folder**. Use the new `taxtidy-israel.zip`.
+
+**Install and try it**
+
+1. In [ChatGPT on the web](https://chatgpt.com/plugins), choose **Plugins → Add ZIP file** and select the plugin ZIP. Choose **Install plugin** if prompted.
+2. Open a new chat, type `@`, choose **TaxTidy Israel** and send this question.
 
 ```text
 For a fictional 2025 Israeli tax return, I saved a draft
