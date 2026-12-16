@@ -2,44 +2,43 @@
 
 [עברית](README.he.md) · [Русский](README.ru.md) · [العربية](README.ar.md)
 
-TaxTidy helps you prepare an Israeli refund claim, annual return or payroll tax coordination request. Use the plugin to work out which documents you need. Use the optional local command-line tool to review PDFs, reconcile figures and reopen a saved case. Hebrew is the default. English, Russian and Arabic retain the official Hebrew form names.
+TaxTidy helps you find out which documents you need for an Israeli tax refund, annual return or tax coordination (תיאום מס). Ask in English, Hebrew, Russian or Arabic.
 
 **Before installation or activation, read the [bilingual legal notice](taxtidy-israel/LICENSE-NOTICE.md).** TaxTidy is a general-purpose aid provided as is. It does not replace tax, legal, financial, accounting or other professional advice.
 
-![Tax paperwork beside a laptop running the local CLI](assets/local-desk.jpg)
+## Install in ChatGPT
 
-## 🧭 Start in your agent
+1. [Download TaxTidy](https://github.com/TimurMisharin/taxtidy-israel/archive/refs/heads/main.zip) and unzip it.
+2. Open `taxtidy-israel-main`. Right-click the **taxtidy-israel** folder inside and choose **Compress** or **Compress to ZIP**.
+3. In [ChatGPT on the web](https://chatgpt.com/plugins), choose **Plugins → Add ZIP file**. Select the new `taxtidy-israel.zip`.
 
-Install the plugin or skill for your host and open a new conversation. Begin with a year and a concrete question. [Installation and supported hosts](INSTALLATION.md)
+Already installed? [Skip to the example](#try-it). If **Add ZIP file** is missing, see [other options](INSTALLATION.md#chatgpt).
 
-> I worked for two employers in a fictional 2025 case. Answer in English. Which fields should I compare on their טופס 106 forms? What receipt would prove I filed?
+## Try it
 
-For hosted pilots use fictional data. Every installation uses the same instructions. Share only the necessary figures and confirm redaction before file review. Retrieve your own records and handle account access, messages and filing yourself. [Privacy notice](PRIVACY.md)
+Open a new chat, type `@`, choose **TaxTidy Israel** and paste this example. No files needed.
 
-## 💻 Use the CLI on your computer
-
-The separate CLI bundle includes Python 3.15.2 and the PDF libraries. When a release lists CLI archives, choose Apple Silicon macOS or x86-64 Linux to match the machine running the command. Users of the bundle can skip installing Python and uv. Scans also need Tesseract and its Hebrew and English language data.
-
-After adding the verified bundle to PATH, create a fictional 2025 case in a private folder outside your workspace. The summary starts with no estimate.
-
-```sh
-umask 077
-practice=$(mktemp -d "$HOME/taxtidy-practice.XXXXXXXX")
-case_root="$(cd "$practice" && pwd -P)/case"
-taxtidy init --case-root "$case_root" --taxpayer-id fictional-taxpayer --years 2025 --language en --synthetic
-taxtidy summary --case-root "$case_root"
+```text
+In this example, I worked for two employers in Israel in 2025.
+Which documents should I ask each employer for?
+Give me a short checklist in English with the Hebrew form names.
 ```
 
-The walkthrough takes you from an empty case to a fictional estimated refund of **₪5,448.80**. It shows which inputs support that figure and how to resume the case in another language. [Local setup](taxtidy-israel/SETUP.md) · [Worked example](taxtidy-israel/DEMO.md)
+You should see **טופס 106** for each employer. Then ask a follow-up.
 
-## 📋 What TaxTidy checks
+```text
+How do I compare each Form 106 with the last payslip
+without counting the same wages twice?
+```
 
-- Build a checklist by tax year and reconcile reviewed wages, withholding, Section 46 donations, equity and reserve-duty records. A saved draft or uploaded attachment alone cannot prove filing.
-- Check the registered spouse, existing family file and official year-specific instructions before choosing between a joint return and separate spouse submissions. A joint return can allow a separate tax calculation. Unverified routes stay unresolved.
-- Run supported **2025 estimates**, PDF inspection and Hebrew/English OCR with a compatible private local runtime. The calculator reports missing or conflicting evidence and suppresses stale estimates. Review source figures by hand before relying on them.
+**Keep your records private.** Use fictional details to try it. Remove personal information before sharing any figures or files and confirm you’ve done so. You sign in to your accounts and file your own return. [Privacy](PRIVACY.md)
 
-[Verification results](VERIFICATION.md) · [Development and releases](DEVELOPMENT.md)
+![Tax paperwork beside a laptop running the local CLI](assets/local-desk.jpg)
 
-Report software issues with fictional data only. [GitHub Issues](https://github.com/TimurMisharin/taxtidy-israel/issues)
+### On your computer
+
+The optional [local tool](INSTALLATION.md#install-the-local-cli) can review PDFs and estimate a refund or balance due for [supported 2025 cases](taxtidy-israel/VERIFICATION.md). [Try a fictional case](taxtidy-israel/DEMO.md).
+
+[Codex and other apps](INSTALLATION.md) · [Test results](VERIFICATION.md) · [Development](DEVELOPMENT.md) · [Report a bug with fictional data](https://github.com/TimurMisharin/taxtidy-israel/issues)
 
 [AGPL-3.0-only](LICENSE) · [Third-party notices](THIRD_PARTY_NOTICES.md)
